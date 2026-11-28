@@ -275,9 +275,43 @@ async function checkEndToEnd(browser, siteName, url) {
   }
 }
 
+// Node's fetch reports every network-level failure as just "fetch failed"; the real reason
+// (DNS lookup, connection reset, TLS, timeout) is on err.cause. Spell it out in the alert.
+function describeFetchError(err) {
+  if (err?.name === "TimeoutError") return "no response within 30 seconds (timed out)";
+  const cause = err?.cause;
+  if (!cause) return err?.message || String(err);
+  const code = cause.code || cause.name;
+  const detail = cause.message && cause.message !== code ? cause.message : "";
+  return `${err.message}: ${[code, detail].filter(Boolean).join(" — ")}`;
+}
+
+// One network blip (Andrews Plumbing, 2026-11-28: "fetch failed" seconds after its form pages
+// and e2e lead passed) raised a "leads may be lost" alert. A network-level failure is retried
+// once after 5 seconds; an actual HTTP response (404, 500, …) is never retried and fails at once.
+async function fetchThankYou(url) {
+  const attempt = () =>
+    fetch(url, {
+      headers: { "User-Agent": "RoundhouseFormMonitor/1.0" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(30_000),
+    });
+  try {
+    return await attempt();
+  } catch (first) {
+    console.log(`  … ${url}: ${describeFetchError(first)}; retrying in 5s`);
+    await new Promise((r) => setTimeout(r, 5_000));
+    try {
+      return await attempt();
+    } catch (second) {
+      throw new Error(`${describeFetchError(second)} (failed twice, 5s apart; first: ${describeFetchError(first)})`);
+    }
+  }
+}
+
 async function checkThankYou(siteName, url, noPhone) {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": "RoundhouseFormMonitor/1.0" }, redirect: "follow" });
+    const res = await fetchThankYou(url);
     if (res.status !== 200) throw new Error(`thank-you page returned HTTP ${res.status}`);
     const html = await res.text();
     if (!noPhone && !html.includes("tel:")) throw new Error("thank-you page has no click-to-call link");
