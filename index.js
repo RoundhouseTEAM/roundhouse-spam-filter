@@ -87,6 +87,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "whitmoredatapartners.com",
   "verconai.com", // "I built you a free demo site" pitch (Alpha Omega, Master Pro), Philip 2026-11-20
   "homeandbuildingbiz.com", // "excellent time to sell a business" broker pitch (CM&M), Philip 2026-11-20
+  "ascendaisoftwaresolutions.com", // "Nico Cooper", Ascend after-hours/response-time pitch (2 Brothers), Philip 2026-11-29
   "bitwisebuilt.com", // "Anthony Williams", BitwiseBuilt website-build pitch (Alpha Omega), Philip 2026-11-28
   "datapallas.com", // "DataPallas Team", BI-software pitch (CM&M), Philip 2026-11-27 — sends from c.datapallas.com
   "yournewsagent.com.au", // "Tina Smith", paid link-placement pitch (Proverbs), Philip 2026-11-27
@@ -216,6 +217,13 @@ export const BLOCKED_KEYWORDS = [
   "exact match domain", // also "exact-match domain"
   "acquiring this domain",
   "acquire this domain",
+  // Ascend AI software pitch, "Nico Cooper" (2 Brothers), Philip 2026-11-29 — delivered
+  // unflagged: posed as a question about after-hours calls and response time, closing
+  // "Not a service request." That closing line is NOT on the list: an existing customer
+  // with a billing question could write it. Never bare "after hours" either.
+  "get back to web inquiries",
+  "respond to web inquiries",
+  "ascend ai software", // also "AscendAISoftware"
 ];
 
 // TLDs no real customer sends from.
@@ -233,6 +241,7 @@ export const BLOCKED_PHONES = [
   "7372134820", // "DataPallas Team", BI-software pitch (CM&M), Philip 2026-11-27
   "2494494100", // "Tina Smith", paid link-placement pitch (Proverbs), Philip 2026-11-27
   "9179261831", // "shapon", Google review-removal pitch (Indiana Flow), Philip 2026-11-27
+  "2792796964", // "Nico Cooper", Ascend pitch (2 Brothers), Philip 2026-11-29
   "9135070687", // "Sterling Mark", domain-sale pitch (Newman's), Philip 2026-11-28
 ];
 

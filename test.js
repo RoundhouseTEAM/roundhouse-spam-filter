@@ -591,6 +591,11 @@ const MUST_PASS = [
     message: "We build sites for a living and our office restroom is flooding. Are you still taking new customers? Need someone today.",
   },
   {
+    label: "existing customer with a billing question ('not a service request' and 'after hours' never block)",
+    name: "Ana Ruiz", email: "customer@gmail.com", phone: "5551234567",
+    message: "Not a service request, just a billing question about last week's invoice. What's the best way to reach you after hours?",
+  },
+  {
     label: "customer who just bought a domain (domain-sale wording never blocks on 'domain' or 'acquisition')",
     name: "Jo Kim", email: "customer@gmail.com", phone: "5551234567",
     message: "Our company just closed an acquisition of a new building and needs a backflow test. My email domain is new, so please call.",

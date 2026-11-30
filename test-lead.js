@@ -304,6 +304,10 @@ for (const [label, body, headers, layer] of [
   ["exact-match domain wording, from gmail", goodLead({ email: "s@gmail.com", message: "I'm reaching out to offer EmergencyPlumberVirginia.com for acquisition. It's a clean, exact-match domain. Would you be interested in acquiring this domain?" }), {}, "blocked-keyword"],
   ["casino sender (Andrews, 2026-11-28)", goodLead({ name: "Emma Wilson", email: "elmercornett15@gmail.com" }), {}, "email-address"],
   ["goodies-up-for-grabs bot line, another link", goodLead({ email: "e@gmail.com", message: "Lots of goodies are up for grabs-> https://example-casino.net" }), {}, "template"],
+  // Philip, 2026-11-29 — Ascend AI software pitch (2 Brothers), delivered with no flags on 2.65.0.
+  ["ascendaisoftwaresolutions.com sender (2 Brothers, 2026-11-29)", goodLead({ name: "Nico Cooper", email: "sales@ascendaisoftwaresolutions.com" }), {}, "email-domain"],
+  ["Ascend phone on a gmail address", goodLead({ phone: "(279) 279-6964", email: "n@gmail.com" }), {}, "phone"],
+  ["Ascend wording, from gmail", goodLead({ email: "n@gmail.com", message: "Hi, Nico with Ascend in Sacramento. Quick question for your office: what's the best way to reach you after hours, and how fast do you usually get back to web inquiries? Not a service request." }), {}, "blocked-keyword"],
   ["vicecitybet.net mentioned", goodLead({ email: "e@gmail.com", message: "Check https://vicecitybet.net for bonuses" }), {}, "mention"],
   // Philip, 2026-11-27 — Google review-removal pitch (Indiana Flow), delivered with no flags.
   ["review-removal sender shapon (Indiana Flow, 2026-11-27)", goodLead({ name: "shapon", email: "shaponhossen98@gmail.com" }), {}, "email-address"],
