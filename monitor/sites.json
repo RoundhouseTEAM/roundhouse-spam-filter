@@ -56,14 +56,6 @@
       "e2e": true
     },
     {
-      "name": "Newman's Plumbing",
-      "formPages": [
-        "https://www.newmansplumbingservice.com/contact-us"
-      ],
-      "thankYou": "https://www.newmansplumbingservice.com/thank-you",
-      "e2e": true
-    },
-    {
       "name": "IrriGators",
       "formPages": [
         "https://www.irrigatorsfl.com/contact",
