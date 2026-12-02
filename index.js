@@ -92,6 +92,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "datapallas.com", // "DataPallas Team", BI-software pitch (CM&M), Philip 2026-11-27 — sends from c.datapallas.com
   "yournewsagent.com.au", // "Tina Smith", paid link-placement pitch (Proverbs), Philip 2026-11-27
   "ridgepointba.com", // Ridgepoint Business Advisors broker pitch, "Tom Green" (Andrews), Philip 2026-11-25
+  "agenticone.io", // "Joseph", Google-calls-plumbers "readiness assessment" pitch (Dam Plumber), Philip 2026-12-02
 ];
 
 // Individual spammer addresses on free mail providers, whose domain can't be blocked.
@@ -103,6 +104,8 @@ export const BLOCKED_EMAILS = [
   "shaponhossen98@gmail.com", // "shapon", Google review-removal pitch (Indiana Flow), Philip 2026-11-27
   "m.sterling.pro@gmail.com", // "Sterling Mark", EmergencyPlumberVirginia.com domain sale (Newman's), Philip 2026-11-28
   "elmercornett15@gmail.com", // "Emma Wilson", vicecitybet.net casino link (Andrews), Philip 2026-11-28
+  "vimleshkumar.team@gmail.com", // "Vimlesh Kumar", local-search/AI-visibility SEO pitch (IrriGators, CM&M), Philip 2026-12-02
+  "petertachetto@gmail.com", // "Peter Tachetto", website/conversions pitch (IrriGators), Philip 2026-12-02
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -224,6 +227,23 @@ export const BLOCKED_KEYWORDS = [
   "get back to web inquiries",
   "respond to web inquiries",
   "ascend ai software", // also "AscendAISoftware"
+  // "Vimlesh Kumar" local-search/AI-visibility SEO pitch (IrriGators + CM&M, same template),
+  // Philip 2026-12-02 — delivered unflagged: never says "SEO", "ranking around position 23"
+  // instead of "rank higher". Never bare "ranking", "google maps" or "chatgpt": customers
+  // write "found you on Google Maps" and "ChatGPT recommended you".
+  "local search visibility",
+  "ai engines",
+  "citing you as a recommended",
+  "rank across both google and ai",
+  // "Peter Tachetto" website/conversions pitch (IrriGators), Philip 2026-12-02 — delivered
+  // unflagged. Never bare "your website" or "your brand".
+  "present your brand in a better light",
+  "get more conversions",
+  // "Joseph" (agenticone.io) "Google will call plumbers for you" pitch (Dam Plumber),
+  // Philip 2026-12-02 — delivered unflagged. Never bare "on behalf of": a real lead opens
+  // "Reaching out on behalf of our organization".
+  "free readiness assessment",
+  "on behalf of potential customers",
 ];
 
 // TLDs no real customer sends from.
@@ -243,6 +263,9 @@ export const BLOCKED_PHONES = [
   "9179261831", // "shapon", Google review-removal pitch (Indiana Flow), Philip 2026-11-27
   "2792796964", // "Nico Cooper", Ascend pitch (2 Brothers), Philip 2026-11-29
   "9135070687", // "Sterling Mark", domain-sale pitch (Newman's), Philip 2026-11-28
+  "7019976600", // "Vimlesh Kumar", local-search/AI-visibility SEO pitch (IrriGators, CM&M), Philip 2026-12-02
+  "9497496499", // "Peter Tachetto", website/conversions pitch (IrriGators), Philip 2026-12-02
+  "9493964455", // "Joseph", agenticone.io readiness-assessment pitch (Dam Plumber), Philip 2026-12-02
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
@@ -253,6 +276,7 @@ export const BLOCKED_NAMES = [
   "hame walls", // Philip, 2026-10-28
   "jo riggs", // explainer-video pitch, rotates joriggsvideo*/joannariggs* addresses, Philip 2026-11-19
   "joanna riggs", // same pitch under her full first name (CM&M), Philip 2026-11-24
+  "vimlesh kumar", // local-search/AI-visibility SEO pitch, hit IrriGators + CM&M with one template, Philip 2026-12-02
 ];
 
 // ── Keyword phrases ──────────────────────────────────────────────

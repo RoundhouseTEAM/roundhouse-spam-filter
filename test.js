@@ -591,6 +591,16 @@ const MUST_PASS = [
     message: "We build sites for a living and our office restroom is flooding. Are you still taking new customers? Need someone today.",
   },
   {
+    label: "customer who found us on Google Maps / ChatGPT ('ranking', 'google maps', 'chatgpt' never block)",
+    name: "Dana Cole", email: "customer@gmail.com", phone: "5551234567",
+    message: "Found you on Google Maps and ChatGPT recommended you too. Your website says you do sprinkler repair; zone 2 is ranking last on my list of problems but the main line is leaking.",
+  },
+  {
+    label: "customer calling on behalf of a tenant ('on behalf of' alone never blocks)",
+    name: "Sam Ortiz", email: "customer@gmail.com", phone: "5551234567",
+    message: "I'm writing on behalf of my tenant. The kitchen sink is backing up and she needs someone this week.",
+  },
+  {
     label: "existing customer with a billing question ('not a service request' and 'after hours' never block)",
     name: "Ana Ruiz", email: "customer@gmail.com", phone: "5551234567",
     message: "Not a service request, just a billing question about last week's invoice. What's the best way to reach you after hours?",

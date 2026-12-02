@@ -308,6 +308,16 @@ for (const [label, body, headers, layer] of [
   ["ascendaisoftwaresolutions.com sender (2 Brothers, 2026-11-29)", goodLead({ name: "Nico Cooper", email: "sales@ascendaisoftwaresolutions.com" }), {}, "email-domain"],
   ["Ascend phone on a gmail address", goodLead({ phone: "(279) 279-6964", email: "n@gmail.com" }), {}, "phone"],
   ["Ascend wording, from gmail", goodLead({ email: "n@gmail.com", message: "Hi, Nico with Ascend in Sacramento. Quick question for your office: what's the best way to reach you after hours, and how fast do you usually get back to web inquiries? Not a service request." }), {}, "blocked-keyword"],
+  // Philip, 2026-12-02 — three pitches delivered with no flags on 2.66.0.
+  ["Vimlesh Kumar gmail (IrriGators + CM&M, 2026-12-02)", goodLead({ name: "Vimlesh Kumar", email: "vimleshkumar.team@gmail.com" }), {}, "email-address"],
+  ["Vimlesh phone on another gmail", goodLead({ phone: "7019976600", email: "v@gmail.com" }), {}, "phone"],
+  ["Vimlesh name on another gmail", goodLead({ name: "Vimlesh Kumar", email: "v@gmail.com" }), {}, "blocked-name"],
+  ["Vimlesh wording, from gmail", goodLead({ email: "v@gmail.com", message: "Hi CM&M Plumbing team, I reviewed your local search visibility in Round Rock. Right now, CM&M Plumbing is ranking around position 27 on Google for Plumber in Round Rock. Traffic is splitting between traditional Google Maps and AI engines like ChatGPT. Currently, the structure of cmmplumbing[.]com prevents these AI tools from citing you as a recommended local Plumber. We optimize websites to rank across both Google and AI platforms. Are you open to a quick chat about this setup?" }), {}, "blocked-keyword"],
+  ["Peter Tachetto gmail (IrriGators, 2026-12-02)", goodLead({ name: "Peter Tachetto", email: "petertachetto@gmail.com" }), {}, "email-address"],
+  ["Peter Tachetto wording, from gmail", goodLead({ email: "p@gmail.com", message: "I will be direct! I reviewed your website and see some serious potential to present your brand in a better light, generate more traffic, and get more conversions! Would love to set up some time to share my findings with you." }), {}, "blocked-keyword"],
+  ["agenticone.io sender (Dam Plumber, 2026-12-02)", goodLead({ name: "Joseph", email: "requests@agenticone.io" }), {}, "email-domain"],
+  ["agenticone phone on a gmail address", goodLead({ phone: "(949) 396-4455", email: "j@gmail.com" }), {}, "phone"],
+  ["agenticone wording, from gmail", goodLead({ email: "j@gmail.com", message: "Hi The Dam Plumber, Google is starting to call local plumbers on behalf of potential customers to refer them business. To confirm your business is set up to receive these calls, please call for your free readiness assessment." }), {}, "blocked-keyword"],
   ["vicecitybet.net mentioned", goodLead({ email: "e@gmail.com", message: "Check https://vicecitybet.net for bonuses" }), {}, "mention"],
   // Philip, 2026-11-27 — Google review-removal pitch (Indiana Flow), delivered with no flags.
   ["review-removal sender shapon (Indiana Flow, 2026-11-27)", goodLead({ name: "shapon", email: "shaponhossen98@gmail.com" }), {}, "email-address"],
