@@ -43,7 +43,9 @@ export declare function leadgenChanges(body: unknown): Array<{
 }>;
 export declare function mapMetaLead(
   graphLead: unknown,
-  config?: Partial<MetaLeadConfig>
+  config?: Partial<MetaLeadConfig>,
+  /** Normalized question key → (option key → label), read from the form. */
+  choices?: Map<string, Map<string, string>>
 ): { lead: Record<string, string>; answers: Array<{ key: string; label: string; value: string }> };
 /** GET: Meta's webhook verification. POST: fetch each lead and deliver it like a form lead. */
 export declare function handleMetaLead(req: Request, config: MetaLeadConfig): Promise<Response>;

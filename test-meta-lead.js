@@ -9,8 +9,9 @@ import { handleMetaLead, mapMetaLead, verifySignature, leadgenChanges, _resetMet
 
 // ── Stubs ────────────────────────────────────────────────────────
 const APP_SECRET = "app-secret-123";
-const calls = { graph: [], sheet: [], email: [], blocked: [] };
+const calls = { graph: [], forms: [], sheet: [], email: [], blocked: [] };
 const leads = new Map(); // leadgen_id → Graph lead
+const forms = new Map(); // form_id → { questions } (a form id not listed answers 400)
 let graphBehaviour = "ok"; // "ok" | "denied" | "down"
 let sheetBody = JSON.stringify({ ok: true });
 let emailBehaviour = "ok"; // "ok" | "reject"
@@ -22,9 +23,14 @@ process.env.BLOCKED_LOG_WEBHOOK = "https://blocked.test/exec";
 globalThis.fetch = async (url, options = {}) => {
   if (url.startsWith("https://graph.facebook.com/")) {
     const u = new URL(url);
+    const id = decodeURIComponent(u.pathname.split("/").pop());
+    if (u.searchParams.get("fields") === "questions") {
+      calls.forms.push({ id, params: Object.fromEntries(u.searchParams), auth: options.headers?.Authorization });
+      if (!forms.has(id)) return new Response(JSON.stringify({ error: { message: "Unsupported get request", code: 100 } }), { status: 400 });
+      return new Response(JSON.stringify(forms.get(id)), { status: 200 });
+    }
     calls.graph.push({ path: u.pathname, params: Object.fromEntries(u.searchParams), auth: options.headers?.Authorization });
     if (graphBehaviour === "down") throw new Error("network down");
-    const id = decodeURIComponent(u.pathname.split("/").pop());
     if (graphBehaviour === "denied" || !leads.has(id)) {
       return new Response(JSON.stringify({ error: { message: "Unsupported get request", code: 100 } }), { status: 400 });
     }
@@ -129,6 +135,7 @@ function post(raw, { signature = sign(raw) } = {}) {
 function reset() {
   _resetMetaLeadMemory();
   for (const k of Object.keys(calls)) calls[k].length = 0;
+  forms.clear();
   graphBehaviour = "ok";
   sheetBody = JSON.stringify({ ok: true });
   emailBehaviour = "ok";
@@ -412,6 +419,52 @@ await test("mapMetaLead: metaFields can route an answer into the message; organi
   );
   assert.equal(lead.message, "Toilet running");
   assert.equal(lead.source, "Facebook lead form · form f1 (organic)");
+});
+
+await test("mapMetaLead: multiple-choice option keys become the form's labels; unknown keys are kept", () => {
+  const choices = new Map([["whenneeded", new Map([["when_needed_0", "Today"], ["when_needed_2", "Just planning"]])]]);
+  const { lead } = mapMetaLead(
+    {
+      form_id: "f1",
+      field_data: [
+        { name: "full_name", values: ["A B"] },
+        { name: "when_needed", values: ["when_needed_2"] },
+        { name: "services", values: ["when_needed_0", "something_else"] },
+      ],
+    },
+    { metaLabels: { when_needed: "When needed" } },
+    choices
+  );
+  assert.equal(lead.message, "When needed: Just planning\nServices: when_needed_0, something_else");
+});
+
+await test("handleMetaLead: a choice answer arrives as the label the person tapped (form read once, then cached)", async () => {
+  forms.set("form9", {
+    questions: [
+      { key: "full_name", type: "FULL_NAME" },
+      { key: "when_needed", type: "CUSTOM", options: [{ key: "when_needed_0", value: "Today" }, { key: "when_needed_1", value: "This week" }] },
+    ],
+  });
+  const a = addLead({}, { when_needed: "when_needed_1" });
+  const b = addLead({}, { when_needed: "when_needed_0" });
+  await handleMetaLead(post(webhookBody([a])), CONFIG);
+  await handleMetaLead(post(webhookBody([b])), CONFIG);
+  assert.equal(calls.email.length, 2);
+  assert.match(calls.sheet[0].message, /When needed: This week/);
+  assert.match(calls.sheet[1].message, /When needed: Today/);
+  assert.equal(calls.forms.length, 1, "the form is read once per instance");
+  assert.equal(calls.forms[0].auth, "Bearer EAAtoken");
+  assert.ok(calls.forms[0].params.appsecret_proof);
+  assert.ok(!("access_token" in calls.forms[0].params), "the token never goes in the URL");
+});
+
+await test("handleMetaLead: if the form can't be read, the lead is still delivered with the raw key", async () => {
+  const id = addLead({}, { when_needed: "when_needed_2" });
+  const res = await handleMetaLead(post(webhookBody([id])), CONFIG);
+  assert.equal(res.status, 200);
+  assert.equal(calls.forms.length, 1);
+  assert.equal(calls.email.length, 1);
+  assert.match(calls.sheet[0].message, /When needed: when_needed_2/);
 });
 
 console.warn = quiet.warn;

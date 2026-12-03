@@ -68,6 +68,9 @@ const STANDARD_KEYS = new Set([...NAME_KEYS, "first_name", "last_name", ...PHONE
 
 /** leadgen_id → { at, leadId } for leads captured on this instance. */
 const recent = new Map();
+/** form_id → { at, choices } — a form's multiple-choice labels, read once per hour per instance. */
+const formChoices = new Map();
+const FORM_CACHE_MS = 60 * 60 * 1000;
 
 function text(body, status = 200) {
   return new Response(body, { status, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
@@ -117,14 +120,27 @@ export function leadgenChanges(body) {
  * "Question: answer" line in the message, so nothing a person told us is lost and the
  * client's existing sheet columns hold all of it.
  *
+ * `choices` (question key → option key → label, from fetchFormChoices) turns
+ * multiple-choice keys back into the words on the form.
+ *
  * @returns {{ lead: Record<string,string>, answers: Array<{key:string,label:string,value:string}> }}
  */
-export function mapMetaLead(graphLead, config = {}) {
-  const answers = (graphLead?.field_data ?? []).map((f) => ({
-    key: String(f?.name ?? ""),
-    label: humanize(f?.name ?? ""),
-    value: (Array.isArray(f?.values) ? f.values : [f?.values]).filter((v) => v != null && v !== "").map(String).join(", ").trim(),
-  }));
+export function mapMetaLead(graphLead, config = {}, choices = new Map()) {
+  const answers = (graphLead?.field_data ?? []).map((f) => {
+    // Meta returns a multiple-choice answer as the option's KEY ("when_needed_2",
+    // "within_15_days"), not the words the person tapped. Swap in the label when the
+    // form told us it; otherwise keep the key, so nothing is ever dropped.
+    const labels = choices.get(normalizeKey(f?.name));
+    return {
+      key: String(f?.name ?? ""),
+      label: humanize(f?.name ?? ""),
+      value: (Array.isArray(f?.values) ? f.values : [f?.values])
+        .filter((v) => v != null && v !== "")
+        .map((v) => labels?.get(String(v)) ?? String(v))
+        .join(", ")
+        .trim(),
+    };
+  });
   const byKey = new Map(answers.map((a) => [normalizeKey(a.key), a]));
   const pick = (keys) => keys.map((k) => byKey.get(normalizeKey(k))?.value).find(Boolean) ?? "";
 
@@ -180,6 +196,40 @@ async function fetchGraphLead(leadgenId, { token, appSecret, graphVersion }) {
     }
   }
   return { ok: false, detail };
+}
+
+/**
+ * A form's multiple-choice options as normalized question key → (option key → label).
+ * Fails open: on any error the lead is still delivered, with the raw option keys.
+ */
+async function fetchFormChoices(formId, { token, appSecret, graphVersion }) {
+  const empty = new Map();
+  if (!formId || !token) return empty;
+  const hit = formChoices.get(formId);
+  if (hit && Date.now() - hit.at < FORM_CACHE_MS) return hit.choices;
+  const params = new URLSearchParams({ fields: "questions" });
+  if (appSecret) params.set("appsecret_proof", createHmac("sha256", appSecret).update(token).digest("hex"));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GRAPH_TIMEOUT_MS);
+  try {
+    const res = await fetch(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(formId)}?${params}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !Array.isArray(data?.questions)) return empty;
+    const choices = new Map();
+    for (const q of data.questions) {
+      if (!Array.isArray(q?.options) || !q.options.length) continue;
+      choices.set(normalizeKey(q.key), new Map(q.options.filter((o) => o?.key != null).map((o) => [String(o.key), String(o.value ?? o.key)])));
+    }
+    formChoices.set(formId, { at: Date.now(), choices });
+    return choices;
+  } catch {
+    return empty;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function settings(config) {
@@ -247,7 +297,8 @@ async function processLeadgen(change, ctx) {
   }
 
   const g = fetched.lead;
-  const { lead, answers } = mapMetaLead(g, config);
+  const choices = await fetchFormChoices(g.form_id ?? change.form_id, s);
+  const { lead, answers } = mapMetaLead(g, config, choices);
   lead.phoneDigits = normalizePhone(lead.phone);
   const extraFields = config.extraFields ?? [];
   const flags = [];
@@ -377,6 +428,7 @@ export async function handleMetaLead(req, config) {
 
 export function _resetMetaLeadMemory() {
   recent.clear();
+  formChoices.clear();
 }
 
 export default handleMetaLead;

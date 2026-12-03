@@ -209,6 +209,11 @@ Access Manager), `META_PAGE_ID` (the client's Page id — leads for any other Pa
 skipped, because one Meta app has ONE webhook URL for every Page it's subscribed to).
 `checkLeadEnv(META_LEAD_ENV_VARS)` in next.config makes a production build fail without them.
 
+**Multiple-choice answers (2.68.0).** Meta returns a choice as the option's key (`when_needed_2`,
+`within_15_days`), not the words the person tapped. The handler reads the form's questions once
+per instance per hour (`GET /{form_id}?fields=questions`, same token) and swaps each key for its
+label. If the form can't be read, the lead is still delivered with the raw key.
+
 **When in doubt, deliver it** applies in full:
 
 | Situation | Result |
