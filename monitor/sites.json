@@ -1,5 +1,5 @@
 {
-  "_comment": "Every live Roundhouse site on the shared lead package. Add a site's form pages (every landing page too) and its thank-you page when it launches; remove it if it leaves. \"e2e\": true sends one daily test lead through the first form page to Resend's test inbox — only for sites on package 2.7.0+ with LEAD_MONITOR_SECRET set in Vercel, otherwise it would be a REAL lead. See check.mjs.",
+  "_comment": "Every live Roundhouse site on the shared lead package. Add a site's form pages (every landing page too) and its thank-you page when it launches; remove it if it leaves. \"e2e\": true sends one daily test lead through the first form page to Resend's test inbox \u2014 only for sites on package 2.7.0+ with LEAD_MONITOR_SECRET set in Vercel, otherwise it would be a REAL lead. See check.mjs.",
   "sites": [
     {
       "name": "Power Construction",
@@ -164,6 +164,15 @@
         "https://www.2brosplumbing.com/"
       ],
       "thankYou": "https://www.2brosplumbing.com/contact/success/",
+      "e2e": true
+    },
+    {
+      "name": "Make It Drain",
+      "formPages": [
+        "https://makeitdrain757.com/contact/",
+        "https://makeitdrain757.com/"
+      ],
+      "thankYou": "https://makeitdrain757.com/thank-you/",
       "e2e": true
     }
   ]
