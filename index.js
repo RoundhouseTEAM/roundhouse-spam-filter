@@ -93,6 +93,19 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "yournewsagent.com.au", // "Tina Smith", paid link-placement pitch (Proverbs), Philip 2026-11-27
   "ridgepointba.com", // Ridgepoint Business Advisors broker pitch, "Tom Green" (Andrews), Philip 2026-11-25
   "agenticone.io", // "Joseph", Google-calls-plumbers "readiness assessment" pitch (Dam Plumber), Philip 2026-12-02
+  "plainviewalliance.co", // "Lisa Ruiz", Calder Funding pitch from team.plainviewalliance.co (Make It Drain), Philip 2026-12-07
+];
+
+// Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
+// the whole domain of the sender address only, never the name or message. Logged as
+// "email-domain". Keep each one anchored and as narrow as the evidence.
+export const BLOCKED_EMAIL_DOMAIN_PATTERNS = [
+  // The "New York Savings" / "Calder Funding" backing pitch, Philip 2026-12-07. Every one
+  // seen came from team.<something>.co (tillerco, valemewsgroup, pelhamcounsel,
+  // morrowhollins, mobileatelier, larchmontforum, plainviewalliance) while the names,
+  // phones and wording changed. Accepted cost: a real customer on a team.<company>.co
+  // address is withheld. Plain <company>.co, team.<company>.com and .co.uk are not matched.
+  { label: "team.*.co", pattern: /^team\.[a-z0-9-]+\.co$/ },
 ];
 
 // Individual spammer addresses on free mail providers, whose domain can't be blocked.
@@ -244,6 +257,11 @@ export const BLOCKED_KEYWORDS = [
   // "Reaching out on behalf of our organization".
   "free readiness assessment",
   "on behalf of potential customers",
+  // "Lisa Ruiz" Calder Funding pitch (Make It Drain), Philip 2026-12-07 — the New York Savings
+  // sender with a new script, delivered unflagged. Never bare "family office", "partner
+  // with", "not a pitch" or "right person to talk to": customers write all of them.
+  "calder funding", // also "CalderFunding"
+  "my family office is looking for",
 ];
 
 // TLDs no real customer sends from.
@@ -266,6 +284,7 @@ export const BLOCKED_PHONES = [
   "7019976600", // "Vimlesh Kumar", local-search/AI-visibility SEO pitch (IrriGators, CM&M), Philip 2026-12-02
   "9497496499", // "Peter Tachetto", website/conversions pitch (IrriGators), Philip 2026-12-02
   "9493964455", // "Joseph", agenticone.io readiness-assessment pitch (Dam Plumber), Philip 2026-12-02
+  "7163855541", // "Lisa Ruiz", Calder Funding pitch (Make It Drain), Philip 2026-12-07
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
@@ -563,6 +582,11 @@ export function checkSpam(input = {}) {
     );
     if (hitDomain) {
       return { blocked: true, rule: "email-domain", reason: hitDomain };
+    }
+
+    const hitPattern = BLOCKED_EMAIL_DOMAIN_PATTERNS.find((p) => p.pattern.test(domain));
+    if (hitPattern) {
+      return { blocked: true, rule: "email-domain", reason: hitPattern.label };
     }
 
     const hitEmail = findBlockedEmail(emailNorm);

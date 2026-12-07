@@ -596,6 +596,31 @@ const MUST_PASS = [
     message: "Found you on Google Maps and ChatGPT recommended you too. Your website says you do sprinkler repair; zone 2 is ranking last on my list of problems but the main line is leaking.",
   },
   {
+    label: "property manager looking for a plumber to partner with (Calder wording never blocks on its parts)",
+    name: "Morgan Bell", email: "customer@gmail.com", phone: "5551234567",
+    message: "We manage 12 rentals and want one plumber to partner with this year. Not a pitch. Who's the right person to talk to about it? Our family office is on Main St and has a leak.",
+  },
+  {
+    label: "customer on a plain .co address",
+    name: "Morgan Bell", email: "morgan@bellbakery.co", phone: "5551234567",
+    message: "Our kitchen drain is backing up, can you come today?",
+  },
+  {
+    label: "customer on a team.<company>.com address",
+    name: "Morgan Bell", email: "morgan@team.bellbakery.com", phone: "5551234567",
+    message: "Our kitchen drain is backing up, can you come today?",
+  },
+  {
+    label: "customer on a team.<company>.co.uk address",
+    name: "Morgan Bell", email: "morgan@team.bellbakery.co.uk", phone: "5551234567",
+    message: "Our rental's water heater is leaking, can you come today?",
+  },
+  {
+    label: "customer whose company name starts with team, on .co",
+    name: "Morgan Bell", email: "morgan@teambell.co", phone: "5551234567",
+    message: "Our kitchen drain is backing up, can you come today?",
+  },
+  {
     label: "customer calling on behalf of a tenant ('on behalf of' alone never blocks)",
     name: "Sam Ortiz", email: "customer@gmail.com", phone: "5551234567",
     message: "I'm writing on behalf of my tenant. The kitchen sink is backing up and she needs someone this week.",

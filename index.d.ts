@@ -15,6 +15,8 @@ export interface SpamVerdict {
 }
 
 export declare const BLOCKED_EMAIL_DOMAINS: string[];
+/** Sender-domain shapes (e.g. team.<anything>.co), tested against the sender address only. */
+export declare const BLOCKED_EMAIL_DOMAIN_PATTERNS: { label: string; pattern: RegExp }[];
 export declare const BLOCKED_SITES: string[];
 /** Individual spammer addresses on free mail providers (Gmail dots/"+tags" ignored). */
 export declare const BLOCKED_EMAILS: string[];

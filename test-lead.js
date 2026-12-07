@@ -318,6 +318,12 @@ for (const [label, body, headers, layer] of [
   ["agenticone.io sender (Dam Plumber, 2026-12-02)", goodLead({ name: "Joseph", email: "requests@agenticone.io" }), {}, "email-domain"],
   ["agenticone phone on a gmail address", goodLead({ phone: "(949) 396-4455", email: "j@gmail.com" }), {}, "phone"],
   ["agenticone wording, from gmail", goodLead({ email: "j@gmail.com", message: "Hi The Dam Plumber, Google is starting to call local plumbers on behalf of potential customers to refer them business. To confirm your business is set up to receive these calls, please call for your free readiness assessment." }), {}, "blocked-keyword"],
+  // Philip, 2026-12-07 — Calder Funding pitch (Make It Drain), delivered with no flags on 2.68.0.
+  ["Calder Funding pitch as sent (Make It Drain, 2026-12-07)", goodLead({ name: "Lisa Ruiz", phone: "(716) 385-5541", email: "lisaruiz20@team.plainviewalliance.co", message: "Hi,\n\nMy family office is looking for one plumber to partner with this year, and you came up because you do pipe repair.\n\nNot a pitch, just seeing if it's worth a conversation. Who's the right person to talk to about it?\n\nThanks,\nLisa — Calder Funding\n(716) 385-5541" }), {}, "blocked-keyword"],
+  ["team.<new domain>.co sender, ordinary message", goodLead({ email: "Ryan.G.Edwards@Team.ValeMewsGroup.co" }), {}, "email-domain"],
+  ["Calder phone on a gmail address", goodLead({ phone: "(716) 385-5541", email: "l@gmail.com" }), {}, "phone"],
+  ["Calder Funding in the message, from gmail", goodLead({ email: "l@gmail.com", message: "Is it worth a conversation? Lisa — Calder Funding" }), {}, "blocked-keyword"],
+  ["family-office wording, from gmail", goodLead({ email: "l@gmail.com", message: "My family office is looking for one plumber to partner with this year." }), {}, "blocked-keyword"],
   ["vicecitybet.net mentioned", goodLead({ email: "e@gmail.com", message: "Check https://vicecitybet.net for bonuses" }), {}, "mention"],
   // Philip, 2026-11-27 — Google review-removal pitch (Indiana Flow), delivered with no flags.
   ["review-removal sender shapon (Indiana Flow, 2026-11-27)", goodLead({ name: "shapon", email: "shaponhossen98@gmail.com" }), {}, "email-address"],
