@@ -94,6 +94,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "ridgepointba.com", // Ridgepoint Business Advisors broker pitch, "Tom Green" (Andrews), Philip 2026-11-25
   "agenticone.io", // "Joseph", Google-calls-plumbers "readiness assessment" pitch (Dam Plumber), Philip 2026-12-02
   "plainviewalliance.co", // "Lisa Ruiz", Calder Funding pitch from team.plainviewalliance.co (Make It Drain), Philip 2026-12-07
+  "seoleads.me", // "Amanda Anderson", free website-audit pitch (Dam Plumber), Philip 2026-12-07
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
@@ -262,6 +263,13 @@ export const BLOCKED_KEYWORDS = [
   // with", "not a pitch" or "right person to talk to": customers write all of them.
   "calder funding", // also "CalderFunding"
   "my family office is looking for",
+  // "Amanda Anderson" (seoleads.me) free website-audit pitch (Dam Plumber), Philip 2026-12-07 —
+  // delivered, flagged only for an autofilled honeypot: "SEO" was in the address, never the
+  // message. Never bare "send you an audit" (a water-company audit), "checked your website
+  // and found" (found your number) or "free of cost": customers write all of them.
+  "local online visibility",
+  "send you an audit and solutions",
+  "checked your website and found a lot of errors",
 ];
 
 // TLDs no real customer sends from.
@@ -285,6 +293,7 @@ export const BLOCKED_PHONES = [
   "9497496499", // "Peter Tachetto", website/conversions pitch (IrriGators), Philip 2026-12-02
   "9493964455", // "Joseph", agenticone.io readiness-assessment pitch (Dam Plumber), Philip 2026-12-02
   "7163855541", // "Lisa Ruiz", Calder Funding pitch (Make It Drain), Philip 2026-12-07
+  "7266105395", // "Amanda Anderson", seoleads.me website-audit pitch (Dam Plumber), Philip 2026-12-07
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

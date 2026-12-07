@@ -324,6 +324,13 @@ for (const [label, body, headers, layer] of [
   ["Calder phone on a gmail address", goodLead({ phone: "(716) 385-5541", email: "l@gmail.com" }), {}, "phone"],
   ["Calder Funding in the message, from gmail", goodLead({ email: "l@gmail.com", message: "Is it worth a conversation? Lisa — Calder Funding" }), {}, "blocked-keyword"],
   ["family-office wording, from gmail", goodLead({ email: "l@gmail.com", message: "My family office is looking for one plumber to partner with this year." }), {}, "blocked-keyword"],
+  // Philip, 2026-12-07 — seoleads.me website-audit pitch (Dam Plumber), delivered on 2.69.0.
+  ["seoleads pitch as sent (Dam Plumber, 2026-12-07)", goodLead({ name: "Amanda", phone: "726 610 5395", email: "amanda@seoleads.me", message: "Why your website has so many issues? -I Just checked your website and found a lot of errors several issues can I send you an audit and solutions that could quickly enhance your local online visibility completely free of cost. \nMay I forward it tomorrow morning?\n Sincerely\nAmanda Anderson" }), {}, "blocked-keyword"],
+  ["seoleads.me sender, ordinary message", goodLead({ email: "amanda@seoleads.me" }), {}, "email-domain"],
+  ["seoleads phone on a gmail address", goodLead({ phone: "(726) 610-5395", email: "a@gmail.com" }), {}, "phone"],
+  ["seoleads visibility wording, from gmail", goodLead({ email: "a@gmail.com", message: "We can quickly enhance your local online visibility." }), {}, "blocked-keyword"],
+  ["seoleads audit wording, from gmail", goodLead({ email: "a@gmail.com", message: "Can I send you an audit and solutions?" }), {}, "blocked-keyword"],
+  ["seoleads errors wording, from gmail", goodLead({ email: "a@gmail.com", message: "I just checked your website and found a lot of errors." }), {}, "blocked-keyword"],
   ["vicecitybet.net mentioned", goodLead({ email: "e@gmail.com", message: "Check https://vicecitybet.net for bonuses" }), {}, "mention"],
   // Philip, 2026-11-27 — Google review-removal pitch (Indiana Flow), delivered with no flags.
   ["review-removal sender shapon (Indiana Flow, 2026-11-27)", goodLead({ name: "shapon", email: "shaponhossen98@gmail.com" }), {}, "email-address"],

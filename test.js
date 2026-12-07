@@ -621,6 +621,11 @@ const MUST_PASS = [
     message: "Our kitchen drain is backing up, can you come today?",
   },
   {
+    label: "customer with a water audit (seoleads wording never blocks on its parts)",
+    name: "Amanda Anderson", email: "customer@gmail.com", phone: "5551234567",
+    message: "I checked your website and found your number. The water company did a leak check free of cost and I can send you an audit they wrote up. We have several issues, can you come tomorrow morning?",
+  },
+  {
     label: "customer calling on behalf of a tenant ('on behalf of' alone never blocks)",
     name: "Sam Ortiz", email: "customer@gmail.com", phone: "5551234567",
     message: "I'm writing on behalf of my tenant. The kitchen sink is backing up and she needs someone this week.",
