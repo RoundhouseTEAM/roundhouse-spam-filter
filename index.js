@@ -95,6 +95,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "agenticone.io", // "Joseph", Google-calls-plumbers "readiness assessment" pitch (Dam Plumber), Philip 2026-12-02
   "plainviewalliance.co", // "Lisa Ruiz", Calder Funding pitch from team.plainviewalliance.co (Make It Drain), Philip 2026-12-07
   "seoleads.me", // "Amanda Anderson", free website-audit pitch (Dam Plumber), Philip 2026-12-07
+  "northfinancials.net", // "Janna North", generic services-inquiry template (Alpha Omega), Philip 2026-12-08
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
@@ -270,6 +271,11 @@ export const BLOCKED_KEYWORDS = [
   "local online visibility",
   "send you an audit and solutions",
   "checked your website and found a lot of errors",
+  // "Janna North" (northfinancials.net) generic inquiry that fits any business (Alpha Omega),
+  // Philip 2026-12-08 — delivered unflagged: a real browser and no pitch. Only the full
+  // phrase. Never "dear sir/madam", "inquire about the services", "service packages" or
+  // "pricing": customers write all of them.
+  "requirements or procedures for getting started",
 ];
 
 // TLDs no real customer sends from.
@@ -294,6 +300,7 @@ export const BLOCKED_PHONES = [
   "9493964455", // "Joseph", agenticone.io readiness-assessment pitch (Dam Plumber), Philip 2026-12-02
   "7163855541", // "Lisa Ruiz", Calder Funding pitch (Make It Drain), Philip 2026-12-07
   "7266105395", // "Amanda Anderson", seoleads.me website-audit pitch (Dam Plumber), Philip 2026-12-07
+  "5102756331", // "Janna North", generic services-inquiry template (Alpha Omega), Philip 2026-12-08
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

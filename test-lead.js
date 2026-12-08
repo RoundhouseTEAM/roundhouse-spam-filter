@@ -331,6 +331,11 @@ for (const [label, body, headers, layer] of [
   ["seoleads visibility wording, from gmail", goodLead({ email: "a@gmail.com", message: "We can quickly enhance your local online visibility." }), {}, "blocked-keyword"],
   ["seoleads audit wording, from gmail", goodLead({ email: "a@gmail.com", message: "Can I send you an audit and solutions?" }), {}, "blocked-keyword"],
   ["seoleads errors wording, from gmail", goodLead({ email: "a@gmail.com", message: "I just checked your website and found a lot of errors." }), {}, "blocked-keyword"],
+  // Philip, 2026-12-08 — generic services-inquiry template (Alpha Omega), delivered unflagged on 2.70.0.
+  ["northfinancials inquiry as sent (Alpha Omega, 2026-12-08)", goodLead({ name: "Janna North", phone: "(510) 275-6331", email: "janna@northfinancials.net", message: "Dear Sir/Madam,\n\nI am reaching out to inquire about the services your company offers. I would appreciate it if you could provide me with further information regarding your available services, service packages, pricing, and any relevant requirements or procedures for getting started.\n\nI would appreciate your response at your earliest convenience and look forward to learning more about your services and the possibility of working with your company.\n\nThank you for your time and assistance.\n\nKind regards,\n\nJanna North" }), {}, "blocked-keyword"],
+  ["northfinancials.net sender, ordinary message", goodLead({ email: "janna@northfinancials.net" }), {}, "email-domain"],
+  ["northfinancials phone on a gmail address", goodLead({ phone: "(510) 275-6331", email: "j@gmail.com" }), {}, "phone"],
+  ["northfinancials wording, from gmail", goodLead({ email: "j@gmail.com", message: "Please send pricing and any relevant requirements or procedures for getting started." }), {}, "blocked-keyword"],
   ["vicecitybet.net mentioned", goodLead({ email: "e@gmail.com", message: "Check https://vicecitybet.net for bonuses" }), {}, "mention"],
   // Philip, 2026-11-27 — Google review-removal pitch (Indiana Flow), delivered with no flags.
   ["review-removal sender shapon (Indiana Flow, 2026-11-27)", goodLead({ name: "shapon", email: "shaponhossen98@gmail.com" }), {}, "email-address"],
