@@ -176,6 +176,15 @@
       "e2e": true
     },
     {
+      "name": "George The Plumbing Doctor",
+      "formPages": [
+        "https://georgetheplumbingdoctor.com/contact/",
+        "https://georgetheplumbingdoctor.com/"
+      ],
+      "thankYou": "https://georgetheplumbingdoctor.com/thank-you/",
+      "e2e": true
+    },
+    {
       "name": "All Hat No Cadillac (Rodeo & Juliet)",
       "formPages": [
         "https://allhatnocadillac.com/rodeo-and-juliet/"
