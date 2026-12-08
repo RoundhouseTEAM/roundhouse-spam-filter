@@ -185,6 +185,15 @@
       "e2e": true
     },
     {
+      "name": "Gomez Landscaping",
+      "formPages": [
+        "https://gomezlandscapingllc.com/contact/",
+        "https://gomezlandscapingllc.com/"
+      ],
+      "thankYou": "https://gomezlandscapingllc.com/contact/success/",
+      "e2e": true
+    },
+    {
       "name": "All Hat No Cadillac (Rodeo & Juliet)",
       "formPages": [
         "https://allhatnocadillac.com/rodeo-and-juliet/"
