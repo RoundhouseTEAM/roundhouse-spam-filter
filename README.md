@@ -259,6 +259,22 @@ export const POST = (req: Request) => routeMetaLead(req, { routes: ROUTES });
   signature verified.
 - A site answering non-2xx or unreachable → `meta-forward-failed` (**urgent**), 500 so Meta retries.
 - A Page with no route → `meta-unrouted` (**urgent**) with the leadgen/form/ad ids; 200.
+- **Already-delivered leads are skipped (2.75.0).** With `deliveredStore`, the router
+  remembers every leadgen id a site answered 2xx for and drops it from any later webhook:
+  Meta's retries and our own replays never reach the client twice. Found on George's first
+  real lead (Pat Kennedy, 2026-12-09): it failed for hours, was replayed after the fix, then
+  Meta's next retry delivered it again — the site's in-memory guard was wiped by a redeploy.
+  A lead is remembered only after a 2xx, and a store error or a 3s timeout forwards the lead.
+  The router uses `blobDeliveredStore()` from `@roundhouse/spam-filter/lead-store-blob`
+  (Vercel Blob, private, one `meta-leads/delivered/<id>.json` per lead with no personal
+  data; needs `BLOB_READ_WRITE_TOKEN` and `@vercel/blob` in the router project). To resend a
+  lead on purpose, delete its blob first.
+
+  ```ts
+  import { blobDeliveredStore } from "@roundhouse/spam-filter/lead-store-blob";
+  const store = blobDeliveredStore();
+  export const POST = (req: Request) => routeMetaLead(req, { routes: ROUTES, deliveredStore: store });
+  ```
 
 **Adding a client to Facebook lead forms:** add `/api/meta-lead` to the site (copy Simply
 Plumbing's route), set its four `META_` env vars, deploy, add its Page id → URL to the

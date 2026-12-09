@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { routeMetaLead, splitByRoute } from "./meta-router.js";
+import { blobDeliveredStore } from "./lead-store-blob.js";
 import { verifySignature } from "./meta-lead.js";
 
 const APP_SECRET = "router-secret";
@@ -162,6 +163,84 @@ await test("splitByRoute uses entry.id when the change has no page_id", () => {
   const { groups, total } = splitByRoute({ object: "page", entry: [{ id: "222", changes: [{ field: "leadgen", value: { leadgen_id: "Z" } }] }] }, ROUTES);
   assert.equal(total, 1);
   assert.deepEqual([...groups.keys()], [POWER]);
+});
+
+// ── 2.75.0: already-delivered leads are skipped ────────────────────────────────────────
+const memStore = (mode = "ok") => {
+  const ids = new Map();
+  return {
+    ids,
+    async has(id) {
+      if (mode === "throw") throw new Error("blob down");
+      if (mode === "hang") return new Promise(() => {});
+      return ids.has(id);
+    },
+    async add(id, info) {
+      if (mode === "throw") throw new Error("blob down");
+      ids.set(id, info);
+    },
+  };
+};
+const postWith = (raw, store, sig = sign(raw)) =>
+  routeMetaLead(
+    new Request("https://router.test/api/meta-lead", { method: "POST", headers: { "content-type": "application/json", "x-hub-signature-256": sig }, body: raw }),
+    { ...CONFIG, deliveredStore: store }
+  );
+
+await test("Pat Kennedy case: a Meta retry of a delivered lead is not forwarded again", async () => {
+  const store = memStore();
+  const raw = body({ id: "111", time: 1, changes: [change("111", "PAT")] });
+  assert.equal((await postWith(raw, store)).status, 200);
+  assert.equal(calls.site.length, 1);
+  assert.ok(store.ids.has("PAT"));
+  assert.equal(store.ids.get("PAT").url, SIMPLY);
+  assert.equal((await postWith(raw, store)).status, 200);
+  assert.equal(calls.site.length, 1, "second webhook must not reach the site");
+});
+
+await test("a lead the site failed is NOT remembered, so Meta's retry is forwarded", async () => {
+  const store = memStore();
+  const raw = body({ id: "111", time: 1, changes: [change("111", "L9")] });
+  siteBehaviour.set(SIMPLY, "500");
+  assert.equal((await postWith(raw, store)).status, 500);
+  assert.equal(store.ids.size, 0);
+  siteBehaviour.set(SIMPLY, "ok");
+  assert.equal((await postWith(raw, store)).status, 200);
+  assert.equal(calls.site.length, 2);
+  assert.ok(store.ids.has("L9"));
+});
+
+await test("only the delivered lead is dropped; the new one is forwarded re-signed", async () => {
+  const store = memStore();
+  store.ids.set("OLD", {});
+  const raw = body({ id: "111", time: 1, changes: [change("111", "OLD"), change("111", "NEW")] });
+  assert.equal((await postWith(raw, store)).status, 200);
+  assert.equal(calls.site.length, 1);
+  const sent = JSON.parse(calls.site[0].body);
+  assert.deepEqual(sent.entry[0].changes.map((c) => c.value.leadgen_id), ["NEW"]);
+  assert.ok(verifySignature(calls.site[0].body, calls.site[0].sig, APP_SECRET).ok, "site must still verify the trimmed body");
+});
+
+await test("a store that throws never stops a lead", async () => {
+  const raw = body({ id: "111", time: 1, changes: [change("111", "T1")] });
+  assert.equal((await postWith(raw, memStore("throw"))).status, 200);
+  assert.equal(calls.site.length, 1);
+});
+
+await test("a store that hangs never stops a lead (3s timeout)", async () => {
+  const raw = body({ id: "111", time: 1, changes: [change("111", "H1")] });
+  assert.equal((await postWith(raw, memStore("hang"))).status, 200);
+  assert.equal(calls.site.length, 1);
+});
+
+await test("no deliveredStore → behaves exactly as before (original bytes)", async () => {
+  const raw = body({ id: "111", time: 1, changes: [change("111", "N1")] });
+  assert.equal((await postWith(raw, null)).status, 200);
+  assert.equal(calls.site[0].body, raw);
+});
+
+await test("blobDeliveredStore without a token is null (router forwards everything)", () => {
+  assert.equal(blobDeliveredStore({ token: "" }), null);
 });
 
 Object.assign(console, quiet);

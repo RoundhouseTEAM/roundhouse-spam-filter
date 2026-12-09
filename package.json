@@ -1,6 +1,6 @@
 {
   "name": "@roundhouse/spam-filter",
-  "version": "2.74.0",
+  "version": "2.75.0",
   "description": "Shared contact-form spam filter, lead handler and lead form for Roundhouse client sites",
   "type": "module",
   "main": "index.js",
@@ -25,6 +25,10 @@
     "./meta-router": {
       "types": "./meta-router.d.ts",
       "default": "./meta-router.js"
+    },
+    "./lead-store-blob": {
+      "types": "./lead-store-blob.d.ts",
+      "default": "./lead-store-blob.js"
     },
     "./env": {
       "types": "./env-check.d.ts",
@@ -51,6 +55,8 @@
     "meta-lead.d.ts",
     "meta-router.js",
     "meta-router.d.ts",
+    "lead-store-blob.js",
+    "lead-store-blob.d.ts",
     "env-check.js",
     "env-check.d.ts",
     "form.tsx",
@@ -60,10 +66,14 @@
     "test": "node test.js && node test-log-blocked.js && node test-apps-script.js && node test-validate.js && node test-lead.js && node test-meta-lead.js && node test-meta-capi.js && node test-meta-router.js && node test-rollout.js"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "@vercel/blob": ">=2"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "@vercel/blob": {
       "optional": true
     }
   },

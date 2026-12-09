@@ -29,6 +29,17 @@
  *    re-sends the webhook (it retries for hours). Sites skip leads they already captured.
  *  - A lead for a Page with no route → an URGENT "meta-unrouted" row in the central log
  *    with every id needed to find it in Leads Center; answered 200 (a retry can't help).
+ *
+ * ALREADY-DELIVERED LEADS ARE SKIPPED (2.75.0, Philip 2026-12-09)
+ * ───────────────────────────────────────────────────────────────
+ * George's first real lead (Pat Kennedy) failed for hours, was replayed once the token
+ * was fixed, and then Meta's own next retry delivered it a SECOND time. Each site only
+ * remembers captured leads in memory, and a redeploy in between wiped that. With
+ * `deliveredStore` set, the router remembers every leadgen_id a site answered 2xx for,
+ * permanently, and drops that lead from any later webhook (Meta retry or replay).
+ * A lead is only remembered after its site answered 2xx — a failed one is always
+ * forwarded again. The store NEVER blocks a lead because of its own failure: an error
+ * or a slow answer means "not seen", and the lead is forwarded.
  */
 
 import { createHmac } from "node:crypto";
@@ -40,6 +51,41 @@ const MAX_BODY_BYTES = 64 * 1024;
 // Resend. Leave room for all of it inside a 60s function.
 const DEFAULT_FORWARD_TIMEOUT_MS = 55000;
 const SITE = "roundhouse-meta-router";
+const STORE_TIMEOUT_MS = 3000;
+
+/** Runs a store call; any error or a slow answer → `fallback`. Never throws. */
+async function storeCall(fn, fallback) {
+  let timer;
+  try {
+    return await Promise.race([
+      Promise.resolve().then(fn),
+      new Promise((resolve) => (timer = setTimeout(() => resolve(fallback), STORE_TIMEOUT_MS))),
+    ]);
+  } catch (err) {
+    console.warn(`[meta-router] delivered-lead store error (lead forwarded anyway): ${String(err?.message ?? err).slice(0, 160)}`);
+    return fallback;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The body without every leadgen change whose lead was already delivered.
+ * @returns {Promise<{ body: object, skipped: string[] }>}
+ */
+export async function dropDelivered(body, store) {
+  if (!store || body?.object !== "page" || !Array.isArray(body.entry)) return { body, skipped: [] };
+  const ids = [];
+  for (const entry of body.entry) for (const c of entry?.changes ?? []) if (c?.field === "leadgen" && c.value?.leadgen_id) ids.push(String(c.value.leadgen_id));
+  if (!ids.length) return { body, skipped: [] };
+  const seen = new Set();
+  await Promise.all([...new Set(ids)].map(async (id) => ((await storeCall(() => store.has(id), false)) === true ? seen.add(id) : null)));
+  if (!seen.size) return { body, skipped: [] };
+  const entry = body.entry
+    .map((e) => ({ ...e, changes: (e?.changes ?? []).filter((c) => !(c?.field === "leadgen" && seen.has(String(c.value?.leadgen_id ?? "")))) }))
+    .filter((e) => e.changes.length);
+  return { body: { ...body, entry }, skipped: [...seen] };
+}
 
 function text(body, status = 200) {
   return new Response(body, { status, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" } });
@@ -135,6 +181,14 @@ export async function routeMetaLead(req, config) {
       return text("bad request", 400);
     }
 
+    const store = config.deliveredStore ?? null;
+    const dropped = await dropDelivered(body, store);
+    if (dropped.skipped.length) {
+      console.log(`[meta-router] skipped ${dropped.skipped.length} lead(s) already delivered: ${dropped.skipped.join(", ")}`);
+      body = dropped.body;
+    }
+    const filtered = dropped.skipped.length > 0;
+
     const { groups, unrouted, total } = splitByRoute(body, routes);
     if (!total) return text("EVENT_RECEIVED");
 
@@ -150,7 +204,8 @@ export async function routeMetaLead(req, config) {
       });
     }
 
-    const single = groups.size === 1 && !unrouted.length;
+    // A filtered body is no longer Meta's bytes: it is re-signed like a split one.
+    const single = groups.size === 1 && !unrouted.length && !filtered;
     const results = await Promise.all(
       [...groups].map(async ([url, g]) => {
         let payload = raw;
@@ -163,6 +218,10 @@ export async function routeMetaLead(req, config) {
         const pages = [...g.pages].join(",");
         if (r.ok) {
           console.log(`[meta-router] forwarded ${g.count} lead(s) for page ${pages} → ${url} (${r.detail})`);
+          if (store) {
+            const ids = g.entries.flatMap((e) => e.changes.map((c) => String(c.value?.leadgen_id ?? ""))).filter(Boolean);
+            await Promise.all(ids.map((id) => storeCall(() => store.add(id, { page: pages, url, at: new Date().toISOString() }), undefined)));
+          }
         } else {
           console.error(`[meta-router] FORWARD FAILED page ${pages} → ${url}: ${r.detail} — Meta will retry`);
           await logBlocked({
