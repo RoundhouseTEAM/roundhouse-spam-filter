@@ -57,6 +57,9 @@
  * whether the rest of the submission reads like a person.
  */
 const NEVER_URGENT_LAYERS = new Set([
+  // The client's CRM refused or timed out (2.73.0). The lead reached the sheet and/or the
+  // inbox, so nothing is lost; it just needs adding to the CRM by hand.
+  "delivered-ghl-failed",
   "origin",
   "timing",
   "missing-fields",

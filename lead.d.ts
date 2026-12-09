@@ -46,6 +46,14 @@ export interface LeadConfig {
    * source, every extra field, leadId and submittedAt.
    */
   sheetPayload?: (lead: Record<string, string>) => Record<string, string>;
+  /**
+   * The client's Roundhouse CRM inbound-webhook URL (WF-01 Website Lead Intake, 2.73.0).
+   * Defaults to process.env.GHL_WEBHOOK; unset = no CRM delivery. Every delivered lead —
+   * site forms and Facebook lead forms alike — is posted there in parallel with the sheet
+   * and email. Withheld and monitor leads never are; flags are never sent. A CRM failure
+   * never changes the visitor's answer: it logs delivered-ghl-failed (not urgent).
+   */
+  ghlWebhook?: string;
   /** Defaults to process.env.RESEND_API_KEY. */
   resendApiKey?: string;
   /**

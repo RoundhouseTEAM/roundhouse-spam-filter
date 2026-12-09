@@ -138,6 +138,8 @@ const DUPLICATE_WINDOW_MS = 2 * 60 * 1000;
 const SHEET_TIMEOUT_MS = 25000;
 const SHEET_READ_TIMEOUT_MS = 4000;
 const EMAIL_TIMEOUT_MS = 15000;
+// The client's CRM (Roundhouse CRM inbound webhook, 2.73.0). Never decides whether a lead counts.
+const GHL_TIMEOUT_MS = 10000;
 
 /** Resend's sink address: a real send through the real key and domain, delivered nowhere. */
 export const MONITOR_EMAIL_SINK = "delivered@resend.dev";
@@ -474,6 +476,73 @@ async function deliverToSheet(site, config, lead, leadId) {
   }
 }
 
+/** Keys handled explicitly in the CRM payload; every other lead field passes through under its own name. */
+const GHL_KNOWN_KEYS = new Set(["name", "phone", "email", "message", "source", "service", "address", "phoneDigits"]);
+
+/**
+ * The CRM payload (2.73.0) — the spec's WF-01 Website Lead Intake shape. Phone in E.164 so
+ * the CRM matches the contact a call or text already created. UTM / GCLID come from the
+ * page URL in `source` when it carries them. Flags are never included: they stay in the
+ * central log and are never shown to the client.
+ */
+export function ghlPayload(lead, { site, leadId, test = false, submittedAt = new Date().toISOString() } = {}) {
+  const name = String(lead.name ?? "").trim().replace(/\s+/g, " ");
+  const space = name.indexOf(" ");
+  const digits = lead.phoneDigits || normalizePhone(lead.phone);
+  const source = String(lead.source ?? "");
+  const facebook = /^Facebook lead form/i.test(source);
+  let url = null;
+  try {
+    if (/^https?:\/\//i.test(source)) url = new URL(source);
+  } catch {}
+  const param = (k) => url?.searchParams.get(k) ?? "";
+  const gclid = param("gclid") || param("gbraid") || param("wbraid");
+  const payload = {
+    leadId: leadId ?? "",
+    site,
+    submittedAt,
+    firstName: space === -1 ? name : name.slice(0, space),
+    lastName: space === -1 ? "" : name.slice(space + 1),
+    phone: digits.length === 10 ? `+1${digits}` : String(lead.phone ?? ""),
+    email: String(lead.email ?? ""),
+    message: String(lead.message ?? ""),
+    service: String(lead.service ?? ""),
+    address: String(lead.address ?? ""),
+    // Matches the CRM's Lead Source dropdown. Facebook instant forms are "Meta"; a website
+    // lead that arrived with an ad click id is "Google Ads"; everything else "Website".
+    leadSource: facebook ? "Meta" : gclid ? "Google Ads" : "Website",
+    source,
+    landingPage: url ? `${url.origin}${url.pathname}` : "",
+    utmSource: param("utm_source"),
+    utmCampaign: param("utm_campaign"),
+    gclid,
+    test: Boolean(test),
+  };
+  for (const [k, v] of Object.entries(lead)) {
+    if (!GHL_KNOWN_KEYS.has(k) && !(k in payload)) payload[k] = String(v ?? "");
+  }
+  return payload;
+}
+
+async function deliverToGhl(site, config, lead, leadId, test) {
+  const url = config.ghlWebhook ?? process.env.GHL_WEBHOOK;
+  if (!url) return { ok: false, configured: false, detail: "" };
+  try {
+    const res = await fetchWithTimeout(
+      url,
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ghlPayload(lead, { site, leadId, test })) },
+      GHL_TIMEOUT_MS
+    );
+    if (res.ok) return { ok: true, configured: true, detail: "" };
+    const text = await res.text().catch(() => "");
+    console.error(`[lead] ${site}: CRM webhook answered ${res.status}`, text.slice(0, 200));
+    return { ok: false, configured: true, detail: `CRM ${res.status}: ${text.slice(0, 120)}` };
+  } catch (err) {
+    console.error(`[lead] ${site}: CRM webhook error`, err);
+    return { ok: false, configured: true, detail: `request failed: ${String(err?.name === "AbortError" ? "timed out" : err).slice(0, 160)}` };
+  }
+}
+
 async function deliverByEmail(site, config, lead, emailOpts) {
   const apiKey = config.resendApiKey ?? process.env.RESEND_API_KEY;
   if (!apiKey) {
@@ -514,13 +583,16 @@ async function deliverByEmail(site, config, lead, emailOpts) {
  * flags and any partial failure. The caller has already written the full lead to the
  * Vercel logs (step 7). Never throws.
  *
- * @returns {Promise<{ captured: boolean, sheet: object, email: object }>}
+ * @returns {Promise<{ captured: boolean, sheet: object, email: object, crm: object }>}
  */
-export async function deliverLead({ site, config, lead, leadId, record, flags = [], logFields, emailOpts }) {
-  // 8. Deliver — in parallel, so a slow Apps Script can't eat the email's time.
-  const [sheet, email] = await Promise.all([
+export async function deliverLead({ site, config, lead, leadId, record, flags = [], logFields, emailOpts, test }) {
+  // 8. Deliver — in parallel, so a slow Apps Script can't eat the email's time. The CRM
+  // (when GHL_WEBHOOK is set) rides alongside but never decides whether the lead counts.
+  const isTest = test ?? Boolean(config.subjectPrefix);
+  const [sheet, email, crm] = await Promise.all([
     deliverToSheet(site, config, lead, leadId),
     deliverByEmail(site, config, lead, emailOpts),
+    deliverToGhl(site, config, lead, leadId, isTest),
   ]);
 
   // 9. Log what happened — after the response where the platform allows, so the
@@ -563,9 +635,13 @@ export async function deliverLead({ site, config, lead, leadId, record, flags = 
       logs.push(logBlocked({ ...logFields, layer: "delivered-flagged", matched: flags.join(" | ") }));
     }
   }
+  // The CRM failing alone loses nothing: the lead is in the sheet and/or the inbox.
+  if (crm.configured && !crm.ok) {
+    logs.push(logBlocked({ ...logFields, layer: "delivered-ghl-failed", matched: `${crm.detail} — not in the Roundhouse CRM; add it by hand` }));
+  }
   await afterResponse(Promise.all(logs));
 
-  return { captured, sheet, email };
+  return { captured, sheet, email, crm };
 }
 
 /**

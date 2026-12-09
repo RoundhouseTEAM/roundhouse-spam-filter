@@ -375,6 +375,8 @@ async function processLeadgen(change, ctx) {
     flags,
     logFields,
     emailOpts: { heading: `New lead from the ${config.businessName} Facebook ad`, sourceLabel: "Source", details },
+    // A Lead Ads Testing Tool lead is tagged test-lead in the CRM (and stops there).
+    test: Boolean(config.subjectPrefix) || flags.some((f) => /^Meta test lead/.test(f)),
   });
   if (!captured) return { status: "failed", leadId };
 

@@ -9,7 +9,7 @@ import { handleMetaLead, mapMetaLead, verifySignature, leadgenChanges, _resetMet
 
 // ── Stubs ────────────────────────────────────────────────────────
 const APP_SECRET = "app-secret-123";
-const calls = { graph: [], forms: [], sheet: [], email: [], blocked: [] };
+const calls = { graph: [], forms: [], sheet: [], email: [], blocked: [], crm: [] };
 const leads = new Map(); // leadgen_id → Graph lead
 const forms = new Map(); // form_id → { questions } (a form id not listed answers 400)
 let graphBehaviour = "ok"; // "ok" | "denied" | "down"
@@ -45,6 +45,10 @@ globalThis.fetch = async (url, options = {}) => {
     calls.email.push(body);
     if (emailBehaviour === "reject") return new Response(JSON.stringify({ name: "daily_quota_exceeded" }), { status: 429 });
     return new Response(JSON.stringify({ id: "email_123" }), { status: 200 });
+  }
+  if (url === "https://crm.test/hook") {
+    calls.crm.push(body);
+    return new Response("{}", { status: 200 });
   }
   if (url === "https://blocked.test/exec") {
     calls.blocked.push(body);
@@ -465,6 +469,31 @@ await test("handleMetaLead: if the form can't be read, the lead is still deliver
   assert.equal(calls.forms.length, 1);
   assert.equal(calls.email.length, 1);
   assert.match(calls.sheet[0].message, /When needed: when_needed_2/);
+});
+
+// ── Roundhouse CRM webhook (2.73.0) ──────────────────────────────
+await test("CRM: a Facebook lead goes to the CRM as Lead Source Meta, E.164 phone, mapped fields kept", async () => {
+  const id = addLead();
+  const res = await handleMetaLead(post(webhookBody([id])), { ...CONFIG, ghlWebhook: "https://crm.test/hook" });
+  assert.equal(res.status, 200);
+  assert.equal(calls.crm.length, 1);
+  const p = calls.crm[0];
+  assert.equal(p.leadSource, "Meta");
+  assert.equal(p.firstName, "Jane");
+  assert.equal(p.lastName, "Rivera");
+  assert.equal(p.phone, "+16155552100");
+  assert.equal(p.service, "Water heater");
+  assert.match(p.message, /ZIP code: 37130/);
+  assert.equal(p.source, "Facebook lead form · form form9 · ad ad7");
+  assert.equal(p.landingPage, "");
+  assert.equal(p.test, false);
+});
+
+await test("CRM: a Lead Ads Testing Tool lead is sent with test: true", async () => {
+  const id = addLead({}, { full_name: "<test lead: dummy data for full_name>", phone_number: "<test lead: dummy data for phone_number>", email: "test@fb.com" });
+  await handleMetaLead(post(webhookBody([id])), { ...CONFIG, ghlWebhook: "https://crm.test/hook" });
+  assert.equal(calls.crm.length, 1);
+  assert.equal(calls.crm[0].test, true);
 });
 
 console.warn = quiet.warn;

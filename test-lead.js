@@ -14,6 +14,7 @@ let sheetStatus = 200;
 let sheetBody = JSON.stringify({ ok: true });
 let outputBehaviour = "ok"; // "ok" | "error" | "hang"
 let emailBehaviour = "ok"; // "ok" | "reject" | "throw"
+let crmBehaviour = "ok"; // "ok" | "reject" | "throw"
 let redisBehaviour = "ok"; // "ok" | "down"
 let redisCount = 0;
 const redisRepeat = new Map(); // repeat-guard keys (2.49.0)
@@ -70,6 +71,12 @@ globalThis.fetch = async (url, options = {}) => {
   if (url.startsWith("https://graph.facebook.com/")) {
     (calls.meta ??= []).push(body);
     return new Response(JSON.stringify({ events_received: 1 }), { status: 200 });
+  }
+  if (url === "https://crm.test/hook") {
+    (calls.crm ??= []).push(body);
+    if (crmBehaviour === "throw") throw new Error("network down");
+    if (crmBehaviour === "reject") return new Response("bad", { status: 500 });
+    return new Response(JSON.stringify({ status: "Success: request sent to trigger execution server" }), { status: 200 });
   }
   if (url === "https://blocked.test/exec") {
     calls.blocked.push(body);
@@ -150,6 +157,8 @@ function reset() {
   sheetBody = JSON.stringify({ ok: true });
   outputBehaviour = "ok";
   emailBehaviour = "ok";
+  crmBehaviour = "ok";
+  calls.crm = [];
   consoleLines.length = 0;
 }
 
@@ -1229,6 +1238,84 @@ await test("monitor: a wrong or missing secret is treated as a normal lead", asy
   reset();
   const noSecretSet = await handleLead(jsonReq(goodLead(), { "x-roundhouse-monitor": "" }), CONFIG);
   assert.equal((await noSecretSet.json()).delivered, true, "no LEAD_MONITOR_SECRET → monitor mode can't be enabled");
+});
+
+// ── Roundhouse CRM webhook (2.73.0) ──────────────────────────────
+const CRM_CONFIG = { ...CONFIG, ghlWebhook: "https://crm.test/hook" };
+
+await test("CRM: unset → nothing is sent (every existing site unchanged)", async () => {
+  const res = await handleLead(jsonReq(goodLead()), CONFIG);
+  assert.equal((await res.json()).delivered, true);
+  assert.equal(calls.crm.length, 0);
+});
+
+await test("CRM: a delivered lead is posted in the spec shape, E.164 phone, no flags", async () => {
+  const res = await handleLead(
+    jsonReq(goodLead({ name: "Jane  Mary Rivera", source: "https://www.testplumbing.com/lp/water-heater?utm_source=google&utm_campaign=wh&gclid=abc123" })),
+    CRM_CONFIG
+  );
+  const data = await res.json();
+  assert.equal(data.delivered, true);
+  assert.equal(calls.crm.length, 1);
+  const p = calls.crm[0];
+  assert.equal(p.leadId, data.leadId);
+  assert.equal(p.site, "test-site");
+  assert.equal(p.firstName, "Jane");
+  assert.equal(p.lastName, "Mary Rivera");
+  assert.equal(p.phone, "+15125552100");
+  assert.equal(p.email, "jane@example.com");
+  assert.equal(p.address, "12 Main St");
+  assert.equal(p.landingPage, "https://www.testplumbing.com/lp/water-heater");
+  assert.equal(p.utmSource, "google");
+  assert.equal(p.utmCampaign, "wh");
+  assert.equal(p.gclid, "abc123");
+  assert.equal(p.leadSource, "Google Ads");
+  assert.equal(p.test, false);
+  assert.ok(!("flags" in p) && !JSON.stringify(p).includes("flag"), "flags never reach the CRM");
+  assert.ok(!("phoneDigits" in p));
+});
+
+await test("CRM: a flagged-but-delivered lead is sent without its flags", async () => {
+  const res = await handleLead(jsonReq(goodLead({ _elapsed: 200 })), CRM_CONFIG);
+  assert.equal((await res.json()).delivered, true);
+  assert.equal(calls.crm.length, 1);
+  assert.ok(calls.blocked.some((b) => b.layer === "delivered-flagged"), "flag is in the central log");
+  assert.ok(!JSON.stringify(calls.crm[0]).match(/too-fast|timing|honeypot/i));
+});
+
+await test("CRM: a withheld lead never reaches the CRM", async () => {
+  await handleLead(jsonReq(goodLead({ email: "x@vettedvas.com" })), CRM_CONFIG);
+  assert.equal(calls.sheet.length, 0);
+  assert.equal(calls.crm.length, 0);
+});
+
+await test("CRM: a plain website lead is Lead Source Website; subjectPrefix marks it test", async () => {
+  await handleLead(jsonReq(goodLead()), { ...CRM_CONFIG, subjectPrefix: "[TEST] " });
+  assert.equal(calls.crm[0].leadSource, "Website");
+  assert.equal(calls.crm[0].test, true);
+});
+
+for (const behaviour of ["reject", "throw"]) {
+  await test(`CRM: a ${behaviour} doesn't change the visitor's answer; logs delivered-ghl-failed`, async () => {
+    crmBehaviour = behaviour;
+    const res = await handleLead(jsonReq(goodLead()), CRM_CONFIG);
+    const data = await res.json();
+    assert.equal(data.delivered, true);
+    assert.ok(data.leadId);
+    assert.equal(calls.sheet.length, 1);
+    assert.equal(calls.email.length, 1);
+    const row = calls.blocked.find((b) => b.layer === "delivered-ghl-failed");
+    assert.ok(row, "logged centrally");
+    assert.notEqual(row.urgent, "yes", "not urgent: the lead is in the sheet and inbox");
+  });
+}
+
+await test("CRM: sheet and email both failing is still delivery-failed even if the CRM took it", async () => {
+  sheetStatus = 500;
+  emailBehaviour = "reject";
+  await handleLead(jsonReq(goodLead()), CRM_CONFIG);
+  assert.equal(calls.crm.length, 1);
+  assert.ok(calls.blocked.some((b) => b.layer === "delivery-failed"));
 });
 
 console.warn = quiet.warn;

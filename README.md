@@ -287,6 +287,27 @@ import { fireMetaLead, trackMetaContact } from "@roundhouse/spam-filter/conversi
 const FB_CONFIG: LeadConfig = { ...LEAD_CONFIG, extraFields: [...], metaCapi: { userData: { st: "hi", country: "us" } } };
 ```
 
+## Roundhouse CRM — every delivered lead as a contact + New Lead card (2.73.0)
+
+Set `GHL_WEBHOOK` on a site's Vercel project (Production + Preview) to the **Inbound Webhook
+URL of WF-01 Website Lead Intake** in that client's Roundhouse CRM sub-account (snapshot
+"Roundhouse Plumber Snapshot 1.0"). Every lead the package delivers — site forms AND Facebook
+lead forms through `meta-lead` — is then posted there in parallel with the sheet and email.
+No site code changes (`ghlWebhook` in the config overrides the env var). Unset = no CRM delivery.
+
+- Only delivered leads. Withheld and monitor leads never reach the CRM. Flags are never sent.
+- The CRM never decides whether a lead counts. A refusal or 10 s timeout logs
+  `delivered-ghl-failed` (Delivered = Yes, not urgent): the lead is in the sheet/inbox,
+  add it to the CRM by hand.
+- Payload: `leadId, site, submittedAt, firstName, lastName, phone (E.164), email, message,
+  service, address, leadSource ("Meta" | "Google Ads" | "Website"), source, landingPage,
+  utmSource, utmCampaign, gclid, test`, plus every other extra field under its own name.
+  `test` is true when the site has a `subjectPrefix` or the lead is a Meta Lead Ads Testing
+  Tool lead, so WF-01 tags it `test-lead` and stops.
+- Turn on for a client: copy WF-01's webhook URL → `GHL_WEBHOOK` → bump the site's lockfile
+  → deploy → send one real lead and confirm the contact, note and card in the CRM (a
+  "thanks" or a 200 proves nothing — check the CRM).
+
 ## Daily monitor, spike alerts and bounce alerts (2.7.0)
 
 - **End-to-end test lead.** `monitor/check.mjs` (GitHub Action, 12:00 UTC) submits one valid
