@@ -626,6 +626,11 @@ const MUST_PASS = [
     message: "Dear Sir/Madam, I am reaching out to inquire about the services your company offers for our 8 rental units. Please send service packages, pricing and any requirements for getting started. I would appreciate your response at your earliest convenience. Kind regards",
   },
   {
+    label: "homeowner selling a house, with great Google reviews (2026-12-09 pitch wording never blocks on its parts)",
+    name: "Adam Fricke", email: "customer@gmail.com", phone: "5551234567",
+    message: "We've considered selling the house and buyers keep asking about the water heater. You have great reviews on Google. We just built a new website for our bakery too, ha. Can you come look at the digital thermostat and the leak this week?",
+  },
+  {
     label: "customer with a water audit (seoleads wording never blocks on its parts)",
     name: "Amanda Anderson", email: "customer@gmail.com", phone: "5551234567",
     message: "I checked your website and found your number. The water company did a leak check free of cost and I can send you an audit they wrote up. We have several issues, can you come tomorrow morning?",

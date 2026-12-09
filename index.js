@@ -96,6 +96,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "plainviewalliance.co", // "Lisa Ruiz", Calder Funding pitch from team.plainviewalliance.co (Make It Drain), Philip 2026-12-07
   "seoleads.me", // "Amanda Anderson", free website-audit pitch (Dam Plumber), Philip 2026-12-07
   "northfinancials.net", // "Janna North", generic services-inquiry template (Alpha Omega), Philip 2026-12-08
+  "tokenbanditstudio.com", // "Marcus Ellison", "I built a new website for your business" pitch (IrriGators), Philip 2026-12-09
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
@@ -121,6 +122,8 @@ export const BLOCKED_EMAILS = [
   "elmercornett15@gmail.com", // "Emma Wilson", vicecitybet.net casino link (Andrews), Philip 2026-11-28
   "vimleshkumar.team@gmail.com", // "Vimlesh Kumar", local-search/AI-visibility SEO pitch (IrriGators, CM&M), Philip 2026-12-02
   "petertachetto@gmail.com", // "Peter Tachetto", website/conversions pitch (IrriGators), Philip 2026-12-02
+  "adamfrick.tradessales@gmail.com", // "Adam Frick", HedgeStone business-broker pitch (Andrews), Philip 2026-12-09
+  "vectorcallpro.outreach@gmail.com", // "Brian Harris", VectorCall Pro pitch (Alpha Omega), Philip 2026-12-09
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -133,6 +136,7 @@ export const BLOCKED_SITES = [
   "getlivedemo.com", // <business>.getlivedemo.com free-demo-site pitch from Tiago, Philip 2026-11-20
   "siteindex.live", // "List your site in Google's Search Index" pitch, Philip 2026-11-24
   "vicecitybet.net", // casino link, "Emma Wilson" (Andrews), Philip 2026-11-28
+  "vectorcallpro.com", // "Brian Harris", VectorCall Pro AI-call/website pitch (Alpha Omega), Philip 2026-12-09
 ];
 
 // Bot template phrases. A submission with one of these ANYWHERE in a field a visitor
@@ -276,6 +280,20 @@ export const BLOCKED_KEYWORDS = [
   // phrase. Never "dear sir/madam", "inquire about the services", "service packages" or
   // "pricing": customers write all of them.
   "requirements or procedures for getting started",
+  // "Adam Frick" (HedgeStone) business-broker pitch (Andrews), Philip 2026-12-09 — delivered
+  // unflagged: "represent buyers acquiring" and "considered selling", not "sell your business".
+  // Never bare "acquiring", "buyers" or "considered selling": homeowners write all of them.
+  "represent buyers acquiring",
+  "hedgestone",
+  // "Brian Harris" VectorCall Pro pitch (Alpha Omega), Philip 2026-12-09 — delivered unflagged.
+  // Never bare "digital billboard" or "google reviews": customers write both.
+  "vectorcall pro", // also "VectorCallPro"
+  "revenue capture and new customer generation",
+  // "Marcus Ellison" (tokenbanditstudio.com) "I built a new website for your business, 30 days
+  // to try it" pitch (IrriGators), Philip 2026-12-09 — delivered unflagged. Never bare
+  // "great reviews on google" or "new website": customers write both.
+  "built a new website for your business",
+  "the site is yours to keep",
 ];
 
 // TLDs no real customer sends from.
@@ -301,6 +319,9 @@ export const BLOCKED_PHONES = [
   "7163855541", // "Lisa Ruiz", Calder Funding pitch (Make It Drain), Philip 2026-12-07
   "7266105395", // "Amanda Anderson", seoleads.me website-audit pitch (Dam Plumber), Philip 2026-12-07
   "5102756331", // "Janna North", generic services-inquiry template (Alpha Omega), Philip 2026-12-08
+  "8158638090", // "Adam Frick", HedgeStone business-broker pitch (Andrews), Philip 2026-12-09
+  "8555006469", // "Brian Harris", VectorCall Pro pitch (Alpha Omega), Philip 2026-12-09
+  "3057207894", // "Marcus Ellison", tokenbanditstudio.com website pitch (IrriGators), Philip 2026-12-09
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
