@@ -204,7 +204,9 @@ Env vars (Production + Preview): `META_APP_SECRET` (app → Settings → Basic),
 (any long random string, typed into the app's Webhooks settings too), `META_LEAD_TOKEN`
 (system-user token — or the Page token it yields from `GET /{page-id}?fields=access_token`, but
 prefer the system-user token: on George The Plumbing Doctor (2026-12-09) the Page token read
-Meta test leads yet got Graph error 100/33 on every real ad lead, while the system-user token read them —
+Meta test leads yet got Graph error 100/33 on every real ad lead, and the system-user token the reverse.
+Since 2.74.0 a refused fetch is retried once with the Page token META_LEAD_TOKEN yields, so with the
+system-user token both kinds are read —
 with `leads_retrieval`, `pages_manage_metadata`, `pages_show_list`, `pages_read_engagement`,
 `pages_manage_ads`, `ads_management`; the system user also needs access in the Page's Leads
 Access Manager), `META_PAGE_ID` (the client's Page id — leads for any other Page are

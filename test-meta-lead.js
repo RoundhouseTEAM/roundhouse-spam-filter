@@ -9,7 +9,7 @@ import { handleMetaLead, mapMetaLead, verifySignature, leadgenChanges, _resetMet
 
 // ── Stubs ────────────────────────────────────────────────────────
 const APP_SECRET = "app-secret-123";
-const calls = { graph: [], forms: [], sheet: [], email: [], blocked: [], crm: [] };
+const calls = { graph: [], forms: [], sheet: [], email: [], blocked: [], crm: [], pageToken: [] };
 const leads = new Map(); // leadgen_id → Graph lead
 const forms = new Map(); // form_id → { questions } (a form id not listed answers 400)
 let graphBehaviour = "ok"; // "ok" | "denied" | "down"
@@ -29,7 +29,15 @@ globalThis.fetch = async (url, options = {}) => {
       if (!forms.has(id)) return new Response(JSON.stringify({ error: { message: "Unsupported get request", code: 100 } }), { status: 400 });
       return new Response(JSON.stringify(forms.get(id)), { status: 200 });
     }
+    if (u.searchParams.get("fields") === "access_token") {
+      (calls.pageToken ??= []).push(id);
+      return new Response(JSON.stringify({ access_token: "PAGEtoken", id }), { status: 200 });
+    }
     calls.graph.push({ path: u.pathname, params: Object.fromEntries(u.searchParams), auth: options.headers?.Authorization });
+    // A lead only the Page token can read (Meta test leads on George's Page, 2026-12-09).
+    if (leads.get(id)?.pageTokenOnly && options.headers?.Authorization !== "Bearer PAGEtoken") {
+      return new Response(JSON.stringify({ error: { message: "Unsupported get request", code: 100, error_subcode: 33 } }), { status: 400 });
+    }
     if (graphBehaviour === "down") throw new Error("network down");
     if (graphBehaviour === "denied" || !leads.has(id)) {
       return new Response(JSON.stringify({ error: { message: "Unsupported get request", code: 100 } }), { status: 400 });
@@ -494,6 +502,31 @@ await test("CRM: a Lead Ads Testing Tool lead is sent with test: true", async ()
   await handleMetaLead(post(webhookBody([id])), { ...CONFIG, ghlWebhook: "https://crm.test/hook" });
   assert.equal(calls.crm.length, 1);
   assert.equal(calls.crm[0].test, true);
+});
+
+// ── Page-token fallback (2.74.0) ─────────────────────────────────
+await test("a lead the configured token can't read is read with the Page token it yields", async () => {
+  const id = addLead({ pageTokenOnly: true });
+  const res = await handleMetaLead(post(webhookBody([id])), CONFIG);
+  assert.equal(res.status, 200);
+  assert.equal(calls.pageToken.length, 1);
+  assert.deepEqual(calls.graph.map((g) => g.auth), ["Bearer EAAtoken", "Bearer PAGEtoken"]);
+  assert.equal(calls.sheet.length, 1);
+  assert.equal(calls.email.length, 1);
+});
+
+await test("a lead neither token can read → meta-fetch-failed naming both answers, 500", async () => {
+  const res = await handleMetaLead(post(webhookBody(["missing-lead"])), CONFIG);
+  assert.equal(res.status, 500);
+  assert.equal(calls.sheet.length, 0);
+  const row = calls.blocked.find((b) => b.layer === "meta-fetch-failed");
+  assert.match(row.matched, /Page token: Graph 400/);
+});
+
+await test("a lead the configured token reads never asks for the Page token", async () => {
+  const id = addLead();
+  await handleMetaLead(post(webhookBody([id])), CONFIG);
+  assert.equal(calls.pageToken.length, 0);
 });
 
 console.warn = quiet.warn;

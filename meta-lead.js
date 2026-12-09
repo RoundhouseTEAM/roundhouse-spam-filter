@@ -70,6 +70,8 @@ const STANDARD_KEYS = new Set([...NAME_KEYS, "first_name", "last_name", ...PHONE
 const recent = new Map();
 /** form_id → { at, choices } — a form's multiple-choice labels, read once per hour per instance. */
 const formChoices = new Map();
+/** pageId:token-tail → { at, token } — the fallback Page token (2.74.0). */
+const pageTokens = new Map();
 const FORM_CACHE_MS = 60 * 60 * 1000;
 
 function text(body, status = 200) {
@@ -172,8 +174,7 @@ export function mapMetaLead(graphLead, config = {}, choices = new Map()) {
   return { lead, answers };
 }
 
-async function fetchGraphLead(leadgenId, { token, appSecret, graphVersion }) {
-  if (!token) return { ok: false, detail: "META_LEAD_TOKEN not set" };
+async function fetchLeadWith(leadgenId, { token, appSecret, graphVersion }) {
   const params = new URLSearchParams({ fields: LEAD_FIELDS });
   // Required when the app has "Require App Secret" on; harmless otherwise.
   if (appSecret) params.set("appsecret_proof", createHmac("sha256", appSecret).update(token).digest("hex"));
@@ -196,6 +197,51 @@ async function fetchGraphLead(leadgenId, { token, appSecret, graphVersion }) {
     }
   }
   return { ok: false, detail };
+}
+
+/**
+ * The Page token the configured token yields, cached per instance for an hour. Used only as a
+ * fallback (2.74.0): on George The Plumbing Doctor's Page (2026-12-09) the system-user token
+ * read real ad leads but not Lead Ads Testing Tool leads, and the Page token read test leads
+ * but not real ones. Trying both means neither kind is ever stuck.
+ */
+async function pageTokenFor(pageId, { token, appSecret, graphVersion }) {
+  const key = `${pageId}:${token.slice(-12)}`;
+  const hit = pageTokens.get(key);
+  if (hit && Date.now() - hit.at < 60 * 60 * 1000) return hit.token;
+  const params = new URLSearchParams({ fields: "access_token" });
+  if (appSecret) params.set("appsecret_proof", createHmac("sha256", appSecret).update(token).digest("hex"));
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GRAPH_TIMEOUT_MS);
+  try {
+    const res = await fetch(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(pageId)}?${params}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    });
+    const data = await res.json().catch(() => ({}));
+    const pageToken = res.ok && typeof data?.access_token === "string" ? data.access_token : "";
+    pageTokens.set(key, { at: Date.now(), token: pageToken });
+    return pageToken;
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The lead with META_LEAD_TOKEN; if Graph refuses it, once more with the Page token it yields. */
+async function fetchGraphLead(leadgenId, s, pageId) {
+  if (!s.token) return { ok: false, detail: "META_LEAD_TOKEN not set" };
+  const first = await fetchLeadWith(leadgenId, s);
+  if (first.ok || !pageId || !/^Graph 4\d\d/.test(first.detail)) return first;
+  const pageToken = await pageTokenFor(pageId, s);
+  if (!pageToken || pageToken === s.token) return first;
+  const second = await fetchLeadWith(leadgenId, { ...s, token: pageToken });
+  if (second.ok) {
+    console.warn(`[meta-lead] lead ${leadgenId} read with the Page token after META_LEAD_TOKEN was refused (${first.detail.slice(0, 80)})`);
+    return second;
+  }
+  return { ok: false, detail: `${first.detail} | Page token: ${second.detail}` };
 }
 
 /**
@@ -276,7 +322,7 @@ async function processLeadgen(change, ctx) {
   const seen = recent.get(change.leadgen_id);
   if (seen && Date.now() - seen.at < RECENT_WINDOW_MS) return { status: "duplicate", leadId: seen.leadId };
 
-  const fetched = await fetchGraphLead(change.leadgen_id, s);
+  const fetched = await fetchGraphLead(change.leadgen_id, s, String(change.page_id || s.pageIds[0] || ""));
   if (!fetched.ok) {
     if (!sig.ok) {
       console.warn(`[meta-lead] ${site}: refused — ${sig.note}, and the lead could not be read (${fetched.detail}) (${ref})`);
@@ -431,6 +477,7 @@ export async function handleMetaLead(req, config) {
 export function _resetMetaLeadMemory() {
   recent.clear();
   formChoices.clear();
+  pageTokens.clear();
 }
 
 export default handleMetaLead;
