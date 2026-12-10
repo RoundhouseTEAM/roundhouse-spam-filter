@@ -294,6 +294,12 @@ export const BLOCKED_KEYWORDS = [
   // "great reviews on google" or "new website": customers write both.
   "built a new website for your business",
   "the site is yours to keep",
+  // "Christine Young" (tr.ivybrow.co) bookkeeping pitch in a P.S. under a "do you guys still
+  // do drain cleaning?" opener (Simply Plumbing), Philip 2026-12-10 — delivered unflagged.
+  // Never bare "cash flow", "cut taxes", "bookkeeping" or "cpa": customers write all of them.
+  "steady books partners", // also "SteadyBooksPartners"
+  "looks over the books for plumbers",
+  "keep your current cpa",
 ];
 
 // TLDs no real customer sends from.

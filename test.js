@@ -631,6 +631,11 @@ const MUST_PASS = [
     message: "We've considered selling the house and buyers keep asking about the water heater. You have great reviews on Google. We just built a new website for our bakery too, ha. Can you come look at the digital thermostat and the leak this week?",
   },
   {
+    label: "restaurant owner with cash-flow and CPA worries (2026-12-10 pitch wording never blocks on its parts)",
+    name: "Christine Young", email: "customer@gmail.com", phone: "5551234567",
+    message: "Do you guys still do drain cleaning? Our restaurant's floor drain is backing up. Cash flow is tight this month so my CPA asked me to get a quote first. Can you look over the books' shelf area too, it gets wet?",
+  },
+  {
     label: "customer with a water audit (seoleads wording never blocks on its parts)",
     name: "Amanda Anderson", email: "customer@gmail.com", phone: "5551234567",
     message: "I checked your website and found your number. The water company did a leak check free of cost and I can send you an audit they wrote up. We have several issues, can you come tomorrow morning?",

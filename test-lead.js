@@ -360,6 +360,10 @@ for (const [label, body, headers, layer] of [
   ["tokenbanditstudio.com sender, ordinary message", goodLead({ email: "marcus@tokenbanditstudio.com" }), {}, "email-domain"],
   ["Token Bandit phone on another gmail", goodLead({ phone: "305-720-7894", email: "m@gmail.com" }), {}, "phone"],
   ["Token Bandit wording, from gmail", goodLead({ email: "m@gmail.com", message: "You have great reviews so I built a new website for your business." }), {}, "blocked-keyword"],
+  // Philip, 2026-12-10 — Steady Books bookkeeping pitch (Simply Plumbing), delivered unflagged.
+  ["Steady Books pitch as sent (Simply Plumbing, 2026-12-10)", goodLead({ name: "Christine Young", phone: "(631) 485-0708", email: "christine.young@tr.ivybrow.co", message: "Hi, quick one \u2014 do you guys still do drain cleaning?\n\nThanks,\nChristine\n(631) 485-0708\n\nP.S. Asking because a partner of mine at Steady Books Partners looks over the books for plumbers and helps owners tighten cash flow and cut taxes so more stays in your pocket (you keep your current CPA). Worth a quick chat?" }), {}, "blocked-keyword"],
+  ["SteadyBooksPartners run together, from gmail", goodLead({ email: "c@gmail.com", message: "My partner at SteadyBooksPartners can help." }), {}, "blocked-keyword"],
+  ["Steady Books wording without the name, from gmail", goodLead({ email: "c@gmail.com", message: "A partner of mine looks over the books for plumbers. You keep your current CPA." }), {}, "blocked-keyword"],
   ["vicecitybet.net mentioned", goodLead({ email: "e@gmail.com", message: "Check https://vicecitybet.net for bonuses" }), {}, "mention"],
   // Philip, 2026-11-27 — Google review-removal pitch (Indiana Flow), delivered with no flags.
   ["review-removal sender shapon (Indiana Flow, 2026-11-27)", goodLead({ name: "shapon", email: "shaponhossen98@gmail.com" }), {}, "email-address"],
