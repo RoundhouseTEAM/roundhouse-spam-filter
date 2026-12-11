@@ -97,6 +97,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "seoleads.me", // "Amanda Anderson", free website-audit pitch (Dam Plumber), Philip 2026-12-07
   "northfinancials.net", // "Janna North", generic services-inquiry template (Alpha Omega), Philip 2026-12-08
   "tokenbanditstudio.com", // "Marcus Ellison", "I built a new website for your business" pitch (IrriGators), Philip 2026-12-09
+  "toplineleads.co", // "Terry L", "commercial landscaping partner" referral pitch (Gomez Landscaping), Philip 2026-12-11 — domain only, no phrases
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
