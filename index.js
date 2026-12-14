@@ -101,6 +101,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "wasdalegrowth.pro", // "Sam Holloway", "more local jobs from Google and ChatGPT" pitch (Adair), Philip 2026-12-14
   "anfluencemarketing.com", // "An Nguyen", "top 3 in 90 days, guaranteed" pitch (Simply Plumbing), Philip 2026-12-14
   "getgrowthenginedigital.com", // "Sebastian Grupp", "5-15 extra booked jobs a month" pitch (Indiana Flow), Philip 2026-12-14
+  "northfoxdigital.com", // "Neil Fox", "I'm writing an article about your business" pitch (CM&M), Philip 2026-12-14
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
@@ -327,6 +328,11 @@ export const BLOCKED_KEYWORDS = [
   // "Paloma munoz" generic inquiry template (IrriGators) — same family as "Janna North".
   // Never bare "portfolio", "areas of expertise" or "professional services".
   "contact details for further engagement",
+  // "Neil Fox" (northfoxdigital.com) fake-article pitch, CM&M 2026-12-14. Never bare
+  // "article" or "statement": "I read your article" / "my bank statement" are customers.
+  "i write about interesting small businesses",
+  "working on an article about",
+  "a sentence or two as a statement",
 ];
 
 // TLDs no real customer sends from.
@@ -360,6 +366,7 @@ export const BLOCKED_PHONES = [
   "9293250130", // "Sebastian Grupp", getgrowthenginedigital.com pitch (Indiana Flow), Philip 2026-12-14
   "9495552121", // "Matthew Latman", auto-dialer pitch (Andrews, Make It Drain, CM&M), Philip 2026-12-14
   "8484442750", // "Paloma munoz", generic inquiry template (IrriGators), Philip 2026-12-14
+  "9783557611", // "Neil Fox", northfoxdigital.com article pitch (CM&M), Philip 2026-12-14
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

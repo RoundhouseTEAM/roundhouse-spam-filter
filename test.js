@@ -629,6 +629,21 @@ const MUST_BLOCK = [
     message: "Please share your portfolio, areas of expertise, and contact details for further engagement.",
   },
   {
+    label: "Neil Fox article pitch as sent (CM&M, 2026-12-14)",
+    name: "Neil Fox", email: "neilfox@northfoxdigital.com", phone: "+1 (978) 355-7611",
+    message: "Hi, my name is Neil Fox. I write about interesting small businesses, and I am working on an article about CMM Plumbing. I was thinking of focusing on your business and what makes it stand out.\n\nWould you like to provide a sentence or two as a statement to add to the article? And would you also like me to send you a link to the published article once it goes live on northfoxdigital.com?\n\nI look forward to hearing from you.\n\nSincerely,\nNeil Fox\nNorth Fox Digital\nnorthfoxdigital.com",
+  },
+  {
+    label: "Neil Fox article wording only, new domain and number",
+    name: "Neil", email: "sender@gmail.com", phone: "5551234567",
+    message: "I am working on an article about your company. Would you like to provide a sentence or two as a statement?",
+  },
+  {
+    label: "Neil Fox number only",
+    name: "Neil", email: "sender@gmail.com", phone: "978-355-7611",
+    message: "Hi, quick question for the owner.",
+  },
+  {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
     email: "sender@example.bid",
@@ -637,6 +652,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer who read an article and needs a statement ('article' and 'statement' never block alone)",
+    name: "Neil Fox", email: "customer@gmail.com", phone: "5551234567",
+    message: "Read your article about tankless heaters. Ours died, please come quote one. Can you also send an itemized statement for my HOA?",
+  },
   {
     label: "customer who wants a report for insurance (BI-pitch wording never blocks on 'report' or 'dashboard')",
     name: "Lee Chan", email: "customer@gmail.com", phone: "5551234567",
