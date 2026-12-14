@@ -644,6 +644,21 @@ const MUST_BLOCK = [
     message: "Hi, quick question for the owner.",
   },
   {
+    label: "Pro Bids Inc estimating pitch as sent (The Dam Plumber, 2026-12-14)",
+    name: "Adam Fred", email: "info@probidsinc.com", phone: "3233520081",
+    message: "Subject: Pro Bids Inc Exact B2B vendor / trade-partner inquiry from Pro Bids Inc \u2014 not a homeowner project.\nEstimators / GCs / Contractors: Keeping up with bids, takeoffs, and Xactimate estimates in-house can take a lot of time. If your team is overloaded, you're looking to outsource estimating, or you're simply missing bids because of workload, we can help with construction takeoffs, cost estimating, and Xactimate estimates. We work as an extension of your team when you need extra estimating capacity. Need help with an upcoming bid? Feel free to DM me.",
+  },
+  {
+    label: "Pro Bids wording only, new domain and number",
+    name: "Adam", email: "sender@gmail.com", phone: "5551234567",
+    message: "If you're looking to outsource estimating, we can help when you need extra estimating capacity.",
+  },
+  {
+    label: "Pro Bids number only",
+    name: "Adam", email: "sender@gmail.com", phone: "(323) 352-0081",
+    message: "Hi, quick question for the owner.",
+  },
+  {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
     email: "sender@example.bid",
@@ -652,6 +667,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "GC asking for a plumbing bid off takeoffs, and a homeowner with an Xactimate estimate (Pro Bids wording never blocks on 'bid', 'takeoff' or 'Xactimate')",
+    name: "Adam Fred", email: "customer@gmail.com", phone: "5551234567",
+    message: "We're a GC bidding a 4-unit remodel. Can you send a plumbing bid off our takeoffs by Friday? Separately, my own house had a leak and the adjuster's Xactimate estimate seems low, can you come estimate the repair?",
+  },
   {
     label: "customer who read an article and needs a statement ('article' and 'statement' never block alone)",
     name: "Neil Fox", email: "customer@gmail.com", phone: "5551234567",
