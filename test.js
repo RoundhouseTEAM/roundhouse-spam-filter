@@ -566,6 +566,68 @@ const MUST_BLOCK = [
     name: "Zachary Jackson", email: "zach@zacharyjackson.rocks", phone: "5551234567",
     message: "Hi there",
   },
+  // Five pitches delivered unflagged 2026-12-12/13 (Philip, 2026-12-14). The phrase-only
+  // cases come from a fresh gmail address and number, so the wording alone must catch them.
+  {
+    label: "Sam Holloway pitch as sent (Adair, 2026-12-13)",
+    name: "Sam Holloway", email: "sam@wasdalegrowth.pro", phone: "+18132966393",
+    message: "Hi, we can bring you more local jobs from people searching Google and ChatGPT for what you do. Want me to show you how? Thanks, Sam",
+  },
+  {
+    label: "Sam Holloway wording only",
+    name: "Sam", email: "sender@gmail.com", phone: "5551234567",
+    message: "We can bring you more local jobs from people searching Google and ChatGPT for what you do.",
+  },
+  {
+    label: "An Nguyen top-3 pitch as sent (Simply Plumbing, 2026-12-13)",
+    name: "An Nguyen", email: "thienan@anfluencemarketing.com", phone: "8057540701",
+    message: "Hi,\n\nI noticed you're currently not showing up in the top 3 in Murfreesboro for plumbers.\n\nI help local businesses get into the top 3 Google results within 90 days - guaranteed.\n\nBased on your local competition, I'm confident I can do the same for you.\n\nCan I send a 2-minute video showing exactly how I'd do this for you?",
+  },
+  {
+    label: "An Nguyen wording only",
+    name: "An", email: "sender@gmail.com", phone: "5551234567",
+    message: "You're not showing up in the top 3 in Nashville. I get businesses into the top 3 Google results.",
+  },
+  {
+    label: "Sebastian Grupp pitch as sent (Indiana Flow, 2026-12-13)",
+    name: "Sebastian Grupp", email: "hello@getgrowthenginedigital.com", phone: "929-325-0130",
+    message: "Hi, Sebastian here. A lot of contractors are great at the work but get requests in waves. We help contractors in your area get 5-15 extra booked jobs a month. Worth a quick chat? You can reach me at hello@getgrowthenginedigital.com. No worries if it's not for you. Thanks, Sebastian",
+  },
+  {
+    label: "Sebastian Grupp wording only",
+    name: "Seb", email: "sender@gmail.com", phone: "5551234567",
+    message: "Contractors get requests in waves. We get you 5-15 extra booked jobs a month.",
+  },
+  {
+    label: "Matthew Latman auto-dialer pitch as sent (Andrews, Make It Drain, CM&M, 2026-12-13)",
+    name: "Matthew Latman", email: "matthewlatman@gmail.com", phone: "9495552121",
+    message: "Does your outbound appointment-setting and sales team have the best possible connection rate?\n\nOur auto-dialer platform can ensure that your team is maximizing their time doing outreach by only connecting with live people who are ready to speak and if already answered the phone. With up to 10 channels per available agent, this platform turns your team into a workhorse! \n\nI'd love to show you our system. Please reply to this message or send an email to matthewlatman@gmail.com so I can share more about our outbound dialer solution!",
+  },
+  {
+    label: "Matthew Latman from a new address and number, name only",
+    name: "Matthew Latman", email: "m.latman2@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Latman's dotted gmail address in the message",
+    name: "Matt", email: "sender@gmail.com", phone: "5551234567",
+    message: "Email me at matthew.latman@gmail.com",
+  },
+  {
+    label: "Auto-dialer wording only",
+    name: "Matt", email: "sender@gmail.com", phone: "5551234567",
+    message: "Our autodialer platform and outbound dialer can help your team.",
+  },
+  {
+    label: "Paloma munoz inquiry template as sent (IrriGators, 2026-12-12)",
+    name: "Paloma munoz", email: "palomamunoz1988@yahoo.com", phone: "18484442750",
+    message: "Good day,\n\nI\u2019m reaching out to inquire about your professional services. I would appreciate it if you could share your portfolio, areas of expertise, and contact details for further engagement.\n\nThank you. I look forward to hearing from you.",
+  },
+  {
+    label: "Paloma inquiry wording only",
+    name: "Maria Lopez", email: "sender@yahoo.com", phone: "5551234567",
+    message: "Please share your portfolio, areas of expertise, and contact details for further engagement.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -629,6 +691,16 @@ const MUST_PASS = [
     label: "homeowner selling a house, with great Google reviews (2026-12-09 pitch wording never blocks on its parts)",
     name: "Adam Fricke", email: "customer@gmail.com", phone: "5551234567",
     message: "We've considered selling the house and buyers keep asking about the water heater. You have great reviews on Google. We just built a new website for our bakery too, ha. Can you come look at the digital thermostat and the leak this week?",
+  },
+  {
+    label: "homeowner who found us on Google and ChatGPT (2026-12-14 pitch wording never blocks on its parts)",
+    name: "Sam Holloway", email: "customer@gmail.com", phone: "5551234567",
+    message: "I was searching Google and ChatGPT for a plumber near me and you were in the top 3 results. Are you booked this week? We have local jobs at two rental houses, and the realtor wants a portfolio of the work for the listing.",
+  },
+  {
+    label: "customer complaining about an auto-dialer, asking about expertise",
+    name: "Matthew L", email: "customer@yahoo.com", phone: "5551234567",
+    message: "Not spam, I promise, I hate the auto-dialer calls too. What are your areas of expertise? We need professional services for a sprinkler system that gets water in waves. Please send contact details for the tech.",
   },
   {
     label: "restaurant owner with cash-flow and CPA worries (2026-12-10 pitch wording never blocks on its parts)",

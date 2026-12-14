@@ -98,6 +98,9 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "northfinancials.net", // "Janna North", generic services-inquiry template (Alpha Omega), Philip 2026-12-08
   "tokenbanditstudio.com", // "Marcus Ellison", "I built a new website for your business" pitch (IrriGators), Philip 2026-12-09
   "toplineleads.co", // "Terry L", "commercial landscaping partner" referral pitch (Gomez Landscaping), Philip 2026-12-11 — domain only, no phrases
+  "wasdalegrowth.pro", // "Sam Holloway", "more local jobs from Google and ChatGPT" pitch (Adair), Philip 2026-12-14
+  "anfluencemarketing.com", // "An Nguyen", "top 3 in 90 days, guaranteed" pitch (Simply Plumbing), Philip 2026-12-14
+  "getgrowthenginedigital.com", // "Sebastian Grupp", "5-15 extra booked jobs a month" pitch (Indiana Flow), Philip 2026-12-14
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
@@ -125,6 +128,8 @@ export const BLOCKED_EMAILS = [
   "petertachetto@gmail.com", // "Peter Tachetto", website/conversions pitch (IrriGators), Philip 2026-12-02
   "adamfrick.tradessales@gmail.com", // "Adam Frick", HedgeStone business-broker pitch (Andrews), Philip 2026-12-09
   "vectorcallpro.outreach@gmail.com", // "Brian Harris", VectorCall Pro pitch (Alpha Omega), Philip 2026-12-09
+  "matthewlatman@gmail.com", // "Matthew Latman", auto-dialer pitch (Andrews, Make It Drain, CM&M in one night), Philip 2026-12-14
+  "palomamunoz1988@yahoo.com", // "Paloma munoz", generic "share your portfolio" inquiry template (IrriGators), Philip 2026-12-14
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -301,6 +306,27 @@ export const BLOCKED_KEYWORDS = [
   "steady books partners", // also "SteadyBooksPartners"
   "looks over the books for plumbers",
   "keep your current cpa",
+  // Five pitches delivered unflagged 2026-12-12/13 (Philip, 2026-12-14), each from a real
+  // browser with no listed wording. Only vendor-side phrases; the MUST_PASS cases keep the
+  // customer versions of their parts ("found you on Google", "ChatGPT recommended you",
+  // "top 3", "booked", "portfolio") deliverable.
+  // "Sam Holloway" (wasdalegrowth.pro), Adair. Never bare "local jobs" or "chatgpt".
+  "bring you more local jobs",
+  "searching google and chatgpt for what you do",
+  // "An Nguyen" (anfluencemarketing.com), Simply Plumbing. Never bare "top 3" or "guaranteed".
+  "not showing up in the top 3",
+  "into the top 3 google results",
+  "based on your local competition",
+  // "Sebastian Grupp" (getgrowthenginedigital.com), Indiana Flow. Never bare "booked jobs".
+  "extra booked jobs a month",
+  "get requests in waves",
+  // "Matthew Latman" auto-dialer pitch, Andrews + Make It Drain + CM&M on 2026-12-13.
+  // Never bare "auto dialer": "your auto-dialer keeps calling me" is a customer complaint.
+  "auto dialer platform", // also "auto-dialer platform"
+  "outbound dialer",
+  // "Paloma munoz" generic inquiry template (IrriGators) — same family as "Janna North".
+  // Never bare "portfolio", "areas of expertise" or "professional services".
+  "contact details for further engagement",
 ];
 
 // TLDs no real customer sends from.
@@ -329,6 +355,11 @@ export const BLOCKED_PHONES = [
   "8158638090", // "Adam Frick", HedgeStone business-broker pitch (Andrews), Philip 2026-12-09
   "8555006469", // "Brian Harris", VectorCall Pro pitch (Alpha Omega), Philip 2026-12-09
   "3057207894", // "Marcus Ellison", tokenbanditstudio.com website pitch (IrriGators), Philip 2026-12-09
+  "8132966393", // "Sam Holloway", wasdalegrowth.pro pitch (Adair), Philip 2026-12-14
+  "8057540701", // "An Nguyen", anfluencemarketing.com pitch (Simply Plumbing), Philip 2026-12-14
+  "9293250130", // "Sebastian Grupp", getgrowthenginedigital.com pitch (Indiana Flow), Philip 2026-12-14
+  "9495552121", // "Matthew Latman", auto-dialer pitch (Andrews, Make It Drain, CM&M), Philip 2026-12-14
+  "8484442750", // "Paloma munoz", generic inquiry template (IrriGators), Philip 2026-12-14
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
@@ -340,6 +371,7 @@ export const BLOCKED_NAMES = [
   "jo riggs", // explainer-video pitch, rotates joriggsvideo*/joannariggs* addresses, Philip 2026-11-19
   "joanna riggs", // same pitch under her full first name (CM&M), Philip 2026-11-24
   "vimlesh kumar", // local-search/AI-visibility SEO pitch, hit IrriGators + CM&M with one template, Philip 2026-12-02
+  "matthew latman", // auto-dialer pitch, hit Andrews + Make It Drain + CM&M in one night, Philip 2026-12-14
 ];
 
 // ── Keyword phrases ──────────────────────────────────────────────
