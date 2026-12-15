@@ -658,6 +658,17 @@ const MUST_BLOCK = [
     name: "Adam", email: "sender@gmail.com", phone: "(323) 352-0081",
     message: "Hi, quick question for the owner.",
   },
+  // Philip, 2026-12-15 — getfamous.io AI-visibility pitch (Alpha Omega).
+  {
+    label: "Ken Barton getfamous.io pitch as sent (Alpha Omega, 2026-12-15)",
+    name: "Ken Barton", email: "ken@getfamous.io", phone: "4079787064",
+    message: "hey Alpha Omega Plumbing,\n\n47% of americans used ai to find a local business last month.\n\ni'm Ken with famous. do you know how you rank on chatgpt, claude, perplexity and gemini? let us run a free analysis for you at getfamous.io\n\n- Ken Barton, ceo and founder of famous",
+  },
+  {
+    label: "getfamous.io mentioned, from gmail",
+    name: "Ken", email: "sender@gmail.com", phone: "5551234567",
+    message: "Let us run a free analysis for you at https://getfamous.io",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",

@@ -103,6 +103,7 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "getgrowthenginedigital.com", // "Sebastian Grupp", "5-15 extra booked jobs a month" pitch (Indiana Flow), Philip 2026-12-14
   "northfoxdigital.com", // "Neil Fox", "I'm writing an article about your business" pitch (CM&M), Philip 2026-12-14
   "probidsinc.com", // "Adam Fred", Pro Bids Inc outsourced estimating/takeoffs pitch (The Dam Plumber), Philip 2026-12-14
+  "getfamous.io", // "Ken Barton", "how you rank on ChatGPT" free AI-visibility analysis pitch (Alpha Omega), Philip 2026-12-15
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
