@@ -104,6 +104,16 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "northfoxdigital.com", // "Neil Fox", "I'm writing an article about your business" pitch (CM&M), Philip 2026-12-14
   "probidsinc.com", // "Adam Fred", Pro Bids Inc outsourced estimating/takeoffs pitch (The Dam Plumber), Philip 2026-12-14
   "getfamous.io", // "Ken Barton", "how you rank on ChatGPT" free AI-visibility analysis pitch (Alpha Omega), Philip 2026-12-15
+  // Philip, 2026-12-18 — pitches still reaching clients in the 2026-11-09..12-17 review:
+  "tradewinleads.com", // "Mike Anwar", pay-per-lead / free-website pitch (2 Brothers, Master Pro, Indiana Flow)
+  "signalsetbase.com", // "Sunny Gupta", free AI-ideas call (Adair)
+  "ambaum.com", // "Chad Fisher", robots-learn-from-your-crew footage pitch (Newman's, Indiana Flow)
+  "crewbury.com", // "Daniel Chaaban", logo-on-work-clothes pitch (Proverbs)
+  "commoditopia.com", // "Anje Kruger", equipment-marketplace pitch (IrriGators)
+  "ellisdrafting.com", // "Ellis Designs", AI voice receptionist pitch (The Dam Plumber)
+  "virtualofficeansweringservice.com", // "Mike Hodges", answering-service pitch (Alpha Omega)
+  "mobileasemodulars.com", // "Gina Medori", unfilled INQUIRY_MESSAGE template (Adair)
+  "invincibldev.com", // "Deepak Amarnani", Google-ranking pitch (Simply Plumbing)
 ];
 
 // Sender-domain SHAPES, for a spammer who buys a new domain for every batch. Tested against
@@ -133,6 +143,11 @@ export const BLOCKED_EMAILS = [
   "vectorcallpro.outreach@gmail.com", // "Brian Harris", VectorCall Pro pitch (Alpha Omega), Philip 2026-12-09
   "matthewlatman@gmail.com", // "Matthew Latman", auto-dialer pitch (Andrews, Make It Drain, CM&M in one night), Philip 2026-12-14
   "palomamunoz1988@yahoo.com", // "Paloma munoz", generic "share your portfolio" inquiry template (IrriGators), Philip 2026-12-14
+  // Philip, 2026-12-18 review:
+  "adamsxa@outlook.com", // "Adam Dominic", septic-calls / ChatGPT-visibility pitch (Alpha Omega)
+  "richardmorris.com@gmail.com", // "Richard Morris", website-redesign pitch (IrriGators)
+  "rachelwilsonrachel4@gmail.com", // "Rachel Wilson", free redesign-mockup pitch (IrriGators)
+  "mvmarcovillarreal49@gmail.com", // "Marco Mkt", website design-audit pitch (Power Construction)
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -146,6 +161,7 @@ export const BLOCKED_SITES = [
   "siteindex.live", // "List your site in Google's Search Index" pitch, Philip 2026-11-24
   "vicecitybet.net", // casino link, "Emma Wilson" (Andrews), Philip 2026-11-28
   "vectorcallpro.com", // "Brian Harris", VectorCall Pro AI-call/website pitch (Alpha Omega), Philip 2026-12-09
+  "insaneleads.io", // InsaneLeads "1,000, 10,000 or 100,000 new businesses" pitch, rotating senders (Newman's, Indiana Flow, Power Construction), Philip 2026-12-18
 ];
 
 // Bot template phrases. A submission with one of these ANYWHERE in a field a visitor
@@ -180,6 +196,9 @@ export const BLOCKED_MESSAGES = [
   "in Google's Search Index so it can be visible in web search results",
   // Philip, 2026-11-28 — casino link bot (Andrews): this line, then the link.
   "Lots of goodies are up for grabs",
+  // Philip, 2026-12-18 — InsaneLeads mass outreach, a new sender name and address each time.
+  "What if 1,000, 10,000 or 100,000 new businesses heard about you",
+  "we sent this with our own system through Claude",
 ];
 
 // Withheld ONLY when the form's JavaScript didn't run (2.58.0, Philip 2026-11-23). A real
@@ -377,6 +396,8 @@ export const BLOCKED_PHONES = [
   "8484442750", // "Paloma munoz", generic inquiry template (IrriGators), Philip 2026-12-14
   "9783557611", // "Neil Fox", northfoxdigital.com article pitch (CM&M), Philip 2026-12-14
   "3233520081", // "Adam Fred", probidsinc.com estimating pitch (The Dam Plumber), Philip 2026-12-14
+  "9497046656", // "Mike Anwar", tradewinleads.com pitch (2 Brothers, Master Pro, Indiana Flow), Philip 2026-12-18
+  "2062460430", // "Chad Fisher", robot-footage pitch (Newman's, Indiana Flow), Philip 2026-12-18
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

@@ -74,7 +74,7 @@ import { callAppsScript, afterResponse } from "./apps-script.js";
 import { sendMetaLead } from "./meta-capi.js";
 import { isAssignedAreaCode } from "./area-codes.js";
 import { checkRateLimit, clientIp, DEFAULT_LIMIT, DEFAULT_WINDOW_MS, DEFAULT_FLOOD_LIMIT } from "./ratelimit.js";
-import { repeatKeys, checkRepeat, recordDelivered } from "./repeat.js";
+import { repeatKeys, checkRepeat, recordDelivered, senderKeys, businessId, checkSender, recordSender } from "./repeat.js";
 import {
   validateLead,
   normalizePhone,
@@ -98,9 +98,17 @@ const MIN_FILL_MS = 1500;
 const BOT_USER_AGENT =
   /\bbot\b|[a-z]bot\/|crawler|spider|scrapy|headlesschrome|curl\/|wget\/|python-requests|python-urllib|aiohttp|go-http-client|okhttp|axios\/|node-fetch|undici|libwww-perl|java\/\d/i;
 
-/** The User-Agent if it names a bot or HTTP library, else "". */
+// Every browser a person uses names its rendering engine: AppleWebKit (Chrome, Safari,
+// Edge, every phone browser and in-app browser), Gecko/ (Firefox), Trident (old IE) or
+// Presto (old Opera). A User-Agent with none of them is a script (2.82.0, Philip
+// 2026-12-18): a bare "Mozilla/5.0" (Neil Fox, 3 sites) or "SunriseTranscriptionReach/1.0"
+// (HiberChat, ~20 copies). An EMPTY User-Agent is not judged — privacy tools strip it.
+const BROWSER_ENGINE = /applewebkit|gecko\/|trident|presto/i;
+
+/** The User-Agent if it names a bot or HTTP library or no browser engine, else "". */
 export function botUserAgent(ua) {
-  return ua && BOT_USER_AGENT.test(ua) ? ua : "";
+  if (!ua) return "";
+  return BOT_USER_AGENT.test(ua) || !BROWSER_ENGINE.test(ua) ? ua : "";
 }
 
 /**
@@ -351,8 +359,15 @@ export function automationSignals({ body, headers, allowedOrigins, jsRan, openMs
     const msg = words(body.message);
     const copiedMessage = hp.length >= 2 && (msg === hp || msg.startsWith(`${hp} `));
     const autofill = !copiedMessage && jsRan && (openMs === null || openMs >= AUTOFILL_MIN_OPEN_MS);
+    // 2.82.0: the form saw the browser mark the honeypot :autofill — a person's saved
+    // details, so no signal at all and the conversion counts. Phyllis Pedrick, Joe
+    // Baskowsky, Manoj Kumar (Power Construction) and Oscar Harris (Alpha Omega) were real
+    // customers whose conversions were dropped by the "browser autofill" guess below.
+    const markedAutofill = autofill && String(body._hp_autofill ?? "") === "1";
     const note = `honeypot filled (${honeypot.slice(0, 80)})`;
-    if (autofill) weak.push(`${note} — browser autofill`);
+    if (markedAutofill) {
+      /* not a signal */
+    } else if (autofill) weak.push(`${note} — browser autofill`);
     else strong.push(copiedMessage ? `${note} — copied from the message` : note);
   }
 
@@ -720,6 +735,15 @@ export async function handleLead(req, config) {
     if (auto.strong.length && auto.strong.length + auto.weak.length >= 2) {
       return withhold("automation", [...auto.strong, ...auto.weak].join(" | "));
     }
+    // 2a. A bot or non-browser User-Agent ALONE is withheld (2.82.0, Philip 2026-12-18).
+    // Until now it was one strong signal, so it was delivered and flagged — and every one
+    // of the 2026-11-19..12-17 cases was a sales pitch: HeadlessChrome (auto-dialer,
+    // pay-per-lead, AI-visibility, logo-merch pitches), "Mozilla/5.0" and "…Reach/1.0".
+    // No person's browser sends one. The daily monitor drives headless Chromium, so a
+    // verified monitor request is exempt.
+    if (!monitor && botUserAgent(req.headers.get("user-agent") ?? "")) {
+      return withhold("bot-user-agent", [...auto.strong, ...auto.weak].join(" | "));
+    }
     flags.push(...auto.strong, ...auto.weak);
     // 2.55.0 (Philip, 2026-11-19): a lead carrying ANY automation signal is still delivered
     // to the client, but no conversion fires for it — no lead id reaches the thank-you
@@ -831,6 +855,15 @@ export async function handleLead(req, config) {
       if (rep.repeat) return withhold(rep.repeat, rep.matched);
     }
 
+    // 5c. Same sender already delivered to a DIFFERENT client this week (2.82.0) → withheld.
+    // See repeat.js.
+    const sender = senderKeys({ email: lead.email, phoneDigits: lead.phoneDigits });
+    const senderAt = { business: businessId(site, businessPhone), site };
+    if (!monitor) {
+      const rep = await checkSender(sender, senderAt);
+      if (rep.repeat) return withhold(rep.repeat, rep.matched);
+    }
+
     // 6. Rate limit — counted only here, after the checks above, so only submissions
     // that would reach the client count. An office, a property manager or a client
     // testing their own site can pass `limit`; that is flagged, not withheld. Only a
@@ -885,6 +918,7 @@ export async function handleLead(req, config) {
     // failed delivery is delivered again rather than told it already went through.
     recent.set(dupeKey, { at: Date.now(), leadId, countConversion });
     await recordDelivered(repeat);
+    await recordSender(sender, senderAt);
 
     // 10. Meta Conversions API (2.53.0) — only a site whose form is a Facebook/Instagram ad
     // destination sets metaCapi. One server-side Lead with event_id = leadId, deduplicated

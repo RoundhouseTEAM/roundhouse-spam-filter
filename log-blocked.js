@@ -95,6 +95,12 @@ const NEVER_URGENT_LAYERS = new Set([
   // A POST to /api/meta-lead whose signature didn't verify AND whose lead id our token
   // couldn't read — not from Meta, and there is no lead behind it.
   "meta-signature",
+  // A headless browser, HTTP library or non-browser User-Agent (2.82.0). No person's
+  // browser sends one, and every case seen was a sales pitch — the digest is enough.
+  "bot-user-agent",
+  // The same email or phone already delivered to a DIFFERENT client this week (2.82.0):
+  // a mass-outreach seller, not a customer. The client of the first site has the lead.
+  "repeat-sender",
 ]);
 
 /**

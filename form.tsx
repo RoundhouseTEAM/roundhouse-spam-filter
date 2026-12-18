@@ -151,6 +151,19 @@ const VISUALLY_HIDDEN: CSSProperties = {
   border: 0,
 };
 
+/** Whether the browser's own autofill filled this input (:autofill, or WebKit's older name). */
+function wasAutofilled(el: HTMLInputElement | null | undefined): boolean {
+  if (!el) return false;
+  for (const selector of [":autofill", ":-webkit-autofill"]) {
+    try {
+      if (el.matches(selector)) return true;
+    } catch {
+      /* this browser doesn't know the selector */
+    }
+  }
+  return false;
+}
+
 /** Off-screen, not display:none — see the header comment. */
 const HONEYPOT_STYLE: CSSProperties = { position: "absolute", left: "-9999px", opacity: 0, height: 0 };
 
@@ -271,6 +284,12 @@ export default function LeadForm({
     }
 
     setStatus("sending");
+    // Browser autofill writes into the off-screen honeypot despite autoComplete="off"
+    // (2.82.0): a real customer's saved email, name or company. The browser marks every
+    // field IT filled with :autofill, which a bot typing into the field never triggers,
+    // so the server can tell a person's autofill from a bot.
+    const honeypot = formRef.current?.querySelector<HTMLInputElement>('input[name="referral_code"]');
+    const honeypotAutofilled = Boolean(honeypot?.value) && wasAutofilled(honeypot);
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -281,6 +300,7 @@ export default function LeadForm({
           // Both ends on the visitor's own clock, so a wrong device clock can't matter.
           _elapsed: openedAt.current ? Date.now() - openedAt.current : undefined,
           _ts: openedAt.current,
+          ...(honeypotAutofilled ? { _hp_autofill: 1 } : {}),
           source: window.location.href,
         }),
       });

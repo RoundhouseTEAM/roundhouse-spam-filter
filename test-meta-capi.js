@@ -81,7 +81,7 @@ const req = (body, headers = {}) =>
     headers: {
       "content-type": "application/json",
       origin: "https://www.testplumbing.com",
-      "user-agent": "Mozilla/5.0 test",
+      "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
       "x-forwarded-for": "203.0.113.9",
       ...headers,
     },

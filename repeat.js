@@ -159,7 +159,132 @@ export async function recordDelivered(keys) {
   }
 }
 
+// ── Same sender, different client (2.82.0, Philip 2026-12-18) ───────────────
+//
+// A mass-outreach seller fills in every Roundhouse site with one email or phone: Matthew
+// Latman hit Andrews, Make It Drain and CM&M in one night; Mike Anwar, Neil Fox and
+// Johnny Bennet hit 3–4 sites each. A customer contacts the plumber near them, not two of
+// our clients in different states in the same week. So once an email or phone has been
+// DELIVERED to one business, the same email or phone at a DIFFERENT business within 7 days
+// is withheld. The first business's client already has it; nothing is lost there.
+//
+// "Business" is the client's own phone number (config.phone), not the site name: Alpha
+// Omega and IrriGators each run two sites, and a customer writing to both is one client.
+// Accepted cost (Philip): a real person who contacts two of our clients in one week — a
+// property manager in two cities, say — reaches only the first.
+//
+// Only meaningful with Upstash Redis connected to EVERY site (one shared database): the
+// in-memory fallback lives inside one site's server, so it can never see another site.
+
+export const SENDER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+/** Roundhouse's own test leads go to every site on purpose. */
+const SENDER_EXEMPT_EMAIL = /@getroundhouse\.com$/;
+const SENDER_EXEMPT_PHONES = new Set(["5125551212"]); // the daily monitor's number
+
+const senderMemory = new Map(); // key -> Map(business -> { at, site })
+
+/**
+ * Keys for a sender: their email and their 10-digit phone, each hashed (no personal data
+ * in the store).
+ * @returns {string[]}
+ */
+export function senderKeys({ email, phoneDigits }) {
+  const keys = [];
+  const e = String(email ?? "").trim().toLowerCase();
+  if (e.includes("@") && !SENDER_EXEMPT_EMAIL.test(e)) keys.push(`rh:sender:email:${hash(e)}`);
+  const p = String(phoneDigits ?? "");
+  if (p.length === 10 && !SENDER_EXEMPT_PHONES.has(p)) keys.push(`rh:sender:phone:${hash(p)}`);
+  return keys;
+}
+
+/** The business id: the client's phone digits, else the site name. */
+export function businessId(site, businessPhone) {
+  const d = String(businessPhone ?? "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  return d.length === 10 ? `tel:${d}` : `site:${site}`;
+}
+
+function senderMemoryOthers(key, business, now) {
+  const m = senderMemory.get(key);
+  if (!m) return [];
+  const out = [];
+  for (const [biz, v] of m) {
+    if (now - v.at > SENDER_WINDOW_MS) m.delete(biz);
+    else if (biz !== business) out.push(v.site);
+  }
+  return out;
+}
+
+/**
+ * Whether this email or phone was already delivered to a different business this week.
+ * Never blocks because of its own failure.
+ * @returns {Promise<{ repeat: null | "repeat-sender", matched: string, store: string }>}
+ */
+export async function checkSender(keys, { business, site }) {
+  try {
+    if (!keys.length) return { repeat: null, matched: "", store: "none" };
+    const now = Date.now();
+    let others = [];
+    const what = new Set();
+    let store = "memory";
+    const r = await redisPipeline(keys.map((k) => ["HGETALL", k]));
+    if (r && r.every((x) => x && !("error" in x))) {
+      store = "redis";
+      for (const [k, { result }] of r.entries()) {
+        // HGETALL answers a flat [field, value, field, value, …] list over REST.
+        const flat = Array.isArray(result) ? result : [];
+        for (let i = 0; i + 1 < flat.length; i += 2) {
+          const biz = String(flat[i]);
+          let v = {};
+          try {
+            v = JSON.parse(flat[i + 1]);
+          } catch {
+            /* unreadable entry */
+          }
+          if (biz !== business && now - Number(v.at || 0) <= SENDER_WINDOW_MS) {
+            others.push(v.site || biz);
+            what.add(keys[k].includes(":email:") ? "email" : "phone");
+          }
+        }
+      }
+    } else {
+      for (const k of keys) {
+        const o = senderMemoryOthers(k, business, now);
+        if (o.length) what.add(k.includes(":email:") ? "email" : "phone");
+        others.push(...o);
+      }
+    }
+    others = [...new Set(others)];
+    if (!others.length) return { repeat: null, matched: "", store };
+    return {
+      repeat: "repeat-sender",
+      matched: `same ${[...what].join(" and ")} already delivered to ${others.join(", ")} within 7 days (${store})`,
+      store,
+    };
+  } catch {
+    return { repeat: null, matched: "", store: "none" };
+  }
+}
+
+/** Remember that this sender was delivered to this business. Never throws. */
+export async function recordSender(keys, { business, site }) {
+  try {
+    if (!keys.length) return;
+    const now = Date.now();
+    const value = JSON.stringify({ site, at: now });
+    const ttl = String(Math.ceil(SENDER_WINDOW_MS / 1000));
+    await redisPipeline(keys.flatMap((k) => [["HSET", k, business, value], ["EXPIRE", k, ttl]]));
+    for (const k of keys) {
+      if (!senderMemory.has(k)) senderMemory.set(k, new Map());
+      senderMemory.get(k).set(business, { at: now, site });
+    }
+    if (senderMemory.size > MEMORY_MAX_KEYS) senderMemory.delete(senderMemory.keys().next().value);
+  } catch {
+    /* never blocks */
+  }
+}
+
 /** Test hook. */
 export function _resetRepeatMemory() {
   memory.clear();
+  senderMemory.clear();
 }

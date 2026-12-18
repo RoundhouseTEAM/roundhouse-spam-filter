@@ -103,6 +103,27 @@ as `repeat-message`, so a visitor correcting their phone is still delivered. Nei
 alerts. Upstash Redis when connected (exact across instances); otherwise in-memory per
 warm instance. The daily monitor is never checked or recorded.
 
+**2.82.0 (Philip, 2026-12-18), after reviewing the pitches delivered 2026-11-09..12-17:**
+
+- **Same sender, different client → `repeat-sender`, withheld.** An email or 10-digit
+  phone already DELIVERED to one client is withheld at any OTHER client for 7 days. A
+  client is its business phone (`config.phone`), so Alpha Omega's or IrriGators' two sites
+  count as one. Roundhouse's own @getroundhouse.com addresses and the monitor's
+  (512) 555-1212 are exempt. **Needs one Upstash Redis database whose
+  `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` are set on EVERY site's Vercel
+  project** — without it the check only sees its own server's memory, so it can never see
+  another site. Accepted cost: a real person contacting two of our clients in one week
+  reaches only the first. Not urgent.
+- **Bot or non-browser User-Agent alone → `bot-user-agent`, withheld.** HeadlessChrome,
+  HTTP libraries, "…bot/", and any User-Agent naming no browser engine (a bare
+  `Mozilla/5.0`, `SunriseTranscriptionReach/1.0`). An empty User-Agent is not judged. The
+  verified daily monitor (headless Chromium) is exempt. Not urgent.
+- **Honeypot filled by the browser's own autofill → no signal at all.** The form sends
+  `_hp_autofill: 1` when the browser marked the honeypot `:autofill`, which a bot typing
+  into it never triggers. Those leads are now delivered unflagged and their conversion
+  counts (real Power Construction and Alpha Omega customers were losing conversions to
+  the "browser autofill" guess, which still applies when the mark is absent).
+
 Delivery only counts on a verified answer: the sheet must not answer `{ok:false}`, a
 Google sign-in/error page, or the `listening` health check (Apps Script returns all of
 those with HTTP 200); the email must return a Resend `id`. Central log rows:

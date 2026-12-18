@@ -18,6 +18,7 @@ let crmBehaviour = "ok"; // "ok" | "reject" | "throw"
 let redisBehaviour = "ok"; // "ok" | "down"
 let redisCount = 0;
 const redisRepeat = new Map(); // repeat-guard keys (2.49.0)
+const redisSender = new Map(); // cross-client sender keys (2.82.0)
 
 process.env.GOOGLE_SHEET_WEBHOOK = "https://sheet.test/exec";
 process.env.RESEND_API_KEY = "re_test";
@@ -59,6 +60,16 @@ globalThis.fetch = async (url, options = {}) => {
     return new Response(JSON.stringify(body.map(([cmd, key]) => {
       if (cmd === "GET") return { result: redisRepeat.has(key) ? String(redisRepeat.get(key)) : null };
       if (cmd === "INCR") { redisRepeat.set(key, (redisRepeat.get(key) ?? 0) + 1); return { result: redisRepeat.get(key) }; }
+      return { result: 1 };
+    })), { status: 200 });
+  }
+  if (url === "https://redis.test/pipeline" && Array.isArray(body) && String(body[0]?.[1]).startsWith("rh:sender:")) {
+    // The cross-client sender store (2.82.0): one hash per sender, business → {site, at}.
+    calls.redisSender = (calls.redisSender ?? 0) + 1;
+    if (redisBehaviour === "down") return new Response("oops", { status: 500 });
+    return new Response(JSON.stringify(body.map(([cmd, key, field, value]) => {
+      if (cmd === "HGETALL") return { result: Object.entries(redisSender.get(key) ?? {}).flat() };
+      if (cmd === "HSET") { redisSender.set(key, { ...(redisSender.get(key) ?? {}), [field]: value }); return { result: 1 }; }
       return { result: 1 };
     })), { status: 200 });
   }
@@ -146,6 +157,8 @@ function reset() {
   _resetRepeatMemory();
   redisRepeat.clear();
   calls.redisRepeat = 0;
+  redisSender.clear();
+  calls.redisSender = 0;
   redisCount = 0;
   redisBehaviour = "ok";
   delete process.env.UPSTASH_REDIS_REST_URL;
@@ -435,6 +448,13 @@ for (const [label, body, headers, layer] of [
   ["product-review bot: origin/referer disagree + no JavaScript, even with a real area code",
     goodLead({ _elapsed: undefined }),
     { origin: "https://testplumbing.com", referer: "https://www.testplumbing.com/" }, "automation"],
+  // 2.82.0 (Philip, 2026-12-18): a bot or non-browser User-Agent alone is withheld.
+  ["bot user agent alone (JS ran)", goodLead(), { "user-agent": "SomeCrawler/2.0" }, "bot-user-agent"],
+  ["HeadlessChrome alone (Matthew Latman auto-dialer pitch, 2026-12-12)", goodLead(),
+    { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/136.0.7103.25 Safari/537.36" }, "bot-user-agent"],
+  ["bare Mozilla/5.0 (Neil Fox, 2026-12-14)", goodLead(), { "user-agent": "Mozilla/5.0" }, "bot-user-agent"],
+  ["non-browser agent (HiberChat via SunriseTranscriptionReach, 2026-11-09)", goodLead(),
+    { "user-agent": "SunriseTranscriptionReach/1.0 (+https://sunrisetranscription.com)" }, "bot-user-agent"],
 ]) {
   await test(`withheld: ${label}`, async () => {
     const res = await handleLead(jsonReq(body, headers), CONFIG);
@@ -461,7 +481,6 @@ for (const [label, body, headers, flag] of [
   // browser ran the form's JavaScript, so it is the only signal → delivered.
   ["unassigned area code alone (JS ran)", goodLead({ phone: "(783) 632-9565" }), {}, /phone area code 783 is not assigned/],
   ["origin/referer disagree alone (JS ran)", goodLead(), { origin: "https://testplumbing.com", referer: "https://www.testplumbing.com/contact" }, /origin and referer disagree/],
-  ["bot user agent alone (JS ran)", goodLead(), { "user-agent": "SomeCrawler/2.0" }, /bot user agent/],
   ["keyboard-mash email alone (JS ran, 2.56.0)", goodLead({ email: "hdfjjvg@gmail.com" }), {}, /keyboard-mash email/],
   ["honeypot copied from the message alone (JS ran, 2.55.0)", goodLead({ referral_code: "Hi,", message: "Hi, my water heater is leaking" }), {}, /copied from the message/],
   // Alpha Omega, 2026-11-16 — a real hospital buyer whose browser put its company name in
@@ -490,6 +509,145 @@ for (const [label, body, headers, flag] of [
     assert.match(row.matched, flag);
     assert.equal(row.delivered, "Yes");
     assert.equal(row.urgent, "", "a delivered lead never raises an urgent alert");
+  });
+}
+
+// ── Same sender at a different client (2.82.0) ─────────────────────────────
+/** Forget what was sent, but keep what the store remembers. */
+function clearCalls() {
+  calls.sheet.length = 0;
+  calls.email.length = 0;
+  calls.blocked.length = 0;
+}
+const OTHER_CLIENT = { ...CONFIG, site: "other-plumbing-website", phone: "(808) 555-0123" };
+const SAME_CLIENT_SECOND_SITE = { ...CONFIG, site: "testplumbing-second-site" };
+
+await test("repeat sender: the same email delivered to another client this week → withheld", async () => {
+  const first = await handleLead(jsonReq(goodLead({ email: "matt.l@gmail.com", phone: "(949) 555-3131" })), CONFIG);
+  assert.equal((await first.json()).delivered, true);
+  clearCalls();
+  const second = await handleLead(
+    jsonReq(goodLead({ email: "matt.l@gmail.com", phone: "(312) 555-7788", message: "A different pitch, reworded" })),
+    OTHER_CLIENT
+  );
+  assert.deepEqual(await second.json(), { ok: true });
+  assert.equal(calls.sheet.length, 0);
+  assert.equal(calls.blocked[0].layer, "repeat-sender");
+  assert.match(calls.blocked[0].matched, /same email already delivered to test-site within 7 days/);
+  assert.equal(calls.blocked[0].urgent, "", "a cross-client repeat never raises an urgent alert");
+});
+
+await test("repeat sender: the same phone on a new address at another client → withheld", async () => {
+  await handleLead(jsonReq(goodLead({ email: "a1@example.com", phone: "(415) 555-3434" })), CONFIG);
+  clearCalls();
+  await handleLead(jsonReq(goodLead({ email: "b2@example.com", phone: "415-555-3434" })), OTHER_CLIENT);
+  assert.equal(calls.sheet.length, 0);
+  assert.equal(calls.blocked[0].layer, "repeat-sender");
+});
+
+await test("repeat sender over Redis: seen across sites even though each site's memory is separate", async () => {
+  process.env.UPSTASH_REDIS_REST_URL = "https://redis.test";
+  process.env.UPSTASH_REDIS_REST_TOKEN = "tok";
+  await handleLead(jsonReq(goodLead({ email: "anwar@example.com", phone: "(949) 555-6656" })), CONFIG);
+  _resetRepeatMemory(); // another site = another Vercel project = empty memory
+  clearCalls();
+  await handleLead(jsonReq(goodLead({ email: "anwar@example.com", phone: "(949) 555-6656", message: "Plumbing leads, pay per lead" })), OTHER_CLIENT);
+  assert.equal(calls.sheet.length, 0);
+  assert.equal(calls.blocked[0].layer, "repeat-sender");
+  assert.match(calls.blocked[0].matched, /same email and phone already delivered to test-site within 7 days \(redis\)/);
+  redisBehaviour = "down";
+  _resetRepeatMemory();
+  clearCalls();
+  const res = await handleLead(jsonReq(goodLead({ email: "anwar@example.com", phone: "(949) 555-6656", message: "Third try" })), { ...OTHER_CLIENT, site: "third", phone: "(305) 555-0144" });
+  assert.equal((await res.json()).delivered, true, "a Redis outage never blocks a lead");
+});
+
+await test("repeat sender: the same client's second site (same business phone) is not another client", async () => {
+  await handleLead(jsonReq(goodLead({ email: "homeowner@example.com", phone: "(808) 555-4545" })), CONFIG);
+  clearCalls();
+  const res = await handleLead(
+    jsonReq(goodLead({ email: "homeowner@example.com", phone: "(808) 555-4545", message: "Following up on my water heater" })),
+    SAME_CLIENT_SECOND_SITE
+  );
+  assert.equal((await res.json()).delivered, true);
+});
+
+await test("repeat sender: the same customer writing to the same client again is still delivered", async () => {
+  await handleLead(jsonReq(goodLead({ email: "again@example.com", phone: "(512) 555-6767" })), CONFIG);
+  clearCalls();
+  const res = await handleLead(jsonReq(goodLead({ email: "again@example.com", phone: "(512) 555-6767", message: "Also my sink" })), CONFIG);
+  assert.equal((await res.json()).delivered, true);
+});
+
+await test("repeat sender: Roundhouse's own test address reaches every client", async () => {
+  await handleLead(jsonReq(goodLead({ email: "qa-test@getroundhouse.com", phone: "(512) 555-1212" })), CONFIG);
+  clearCalls();
+  const res = await handleLead(jsonReq(goodLead({ email: "qa-test@getroundhouse.com", phone: "(512) 555-1212" })), OTHER_CLIENT);
+  assert.equal((await res.json()).delivered, true);
+});
+
+await test("repeat sender: a withheld lead doesn't count as delivered to the first client", async () => {
+  // Withheld at client A (blocklisted domain) → never recorded → client B still gets it.
+  await handleLead(jsonReq(goodLead({ email: "x@vettedvas.com" })), CONFIG);
+  clearCalls();
+  const res = await handleLead(jsonReq(goodLead({ email: "fresh@example.com", phone: "(512) 555-9090" })), OTHER_CLIENT);
+  assert.equal((await res.json()).delivered, true);
+});
+
+// ── Honeypot the browser itself autofilled (2.82.0) ─────────────────────────
+await test("honeypot marked :autofill by the form → delivered, no flag, conversion counts (Phyllis Pedrick, 2026-12-10)", async () => {
+  const res = await handleLead(
+    jsonReq(goodLead({ name: "phyllis h Pedrick", referral_code: "phpedrick@gmail.com", _hp_autofill: 1, message: "Repair cracks in ceramic tile in kitchen." })),
+    CONFIG
+  );
+  const data = await res.json();
+  assert.equal(data.delivered, true);
+  assert.ok(data.leadId, "a person's autofill is not a bot signal");
+  assert.equal(calls.sheet.length, 1);
+  assert.equal(calls.blocked.length, 0, "nothing to flag");
+});
+
+await test("honeypot marked :autofill but no JavaScript → still treated as a bot signal", async () => {
+  const res = await handleLead(jsonReq(goodLead({ referral_code: "x", _hp_autofill: 1, _elapsed: undefined })), CONFIG);
+  await res.json();
+  assert.equal(calls.sheet.length, 0);
+  assert.equal(calls.blocked[0].layer, "automation");
+});
+
+await test("honeypot marked :autofill but copied from the message → still a bot", async () => {
+  const res = await handleLead(
+    jsonReq(goodLead({ referral_code: "Hi,", _hp_autofill: 1, message: "Hi, my sink is clogged again" })),
+    CONFIG
+  );
+  const data = await res.json();
+  assert.equal(data.conversion, false);
+  assert.match(calls.blocked.find((b) => b.layer === "delivered-flagged").matched, /copied from the message/);
+});
+
+await test("honeypot filled without the :autofill mark → unchanged: delivered, flagged, no conversion", async () => {
+  const res = await handleLead(jsonReq(goodLead({ referral_code: "Anderson" })), CONFIG);
+  const data = await res.json();
+  assert.equal(data.delivered, true);
+  assert.equal(data.conversion, false);
+});
+
+// ── Real browsers' User-Agents are never treated as bots (2.82.0) ──────────
+for (const [label, ua] of [
+  ["Chrome on Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"],
+  ["Safari on iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"],
+  ["Chrome on iPad (CriOS)", "Mozilla/5.0 (iPad; CPU OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/158.0.8127.86 Mobile/15E148 Safari/604.1"],
+  ["Firefox on Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:131.0) Gecko/20100101 Firefox/131.0"],
+  ["Facebook in-app browser", "Mozilla/5.0 (Linux; Android 14; SM-S918U Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.6778.135 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/492.0.0.62.109;]"],
+  ["Samsung Internet", "Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-A546U) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36"],
+  ["CUBOT phone", "Mozilla/5.0 (Linux; Android 12; CUBOT KINGKONG 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"],
+  ["no User-Agent at all (privacy tool)", ""],
+]) {
+  await test(`delivered, counted: ${label}`, async () => {
+    const res = await handleLead(jsonReq(goodLead(), ua ? { "user-agent": ua } : {}), CONFIG);
+    const data = await res.json();
+    assert.equal(data.delivered, true);
+    assert.ok(data.leadId, "no bot signal, so the conversion counts");
+    assert.equal(calls.sheet.length, 1);
   });
 }
 
@@ -1191,6 +1349,21 @@ async function withSecret(fn) {
     delete process.env.LEAD_MONITOR_SECRET;
   }
 }
+
+await test("monitor: its headless Chromium is not withheld as a bot (2.82.0)", async () => {
+  await withSecret(async () => {
+    const res = await handleLead(
+      jsonReq(goodLead(), {
+        "x-roundhouse-monitor": SECRET,
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+      }),
+      CONFIG
+    );
+    const data = await res.json();
+    assert.equal(data.monitor.email, "sent", "the monitor still reaches delivery");
+    assert.equal(data.monitor.withheld, undefined);
+  });
+});
 
 await test("monitor: runs the real checks and email, never reaches the client", async () => {
   await withSecret(async () => {
