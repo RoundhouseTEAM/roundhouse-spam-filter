@@ -1498,6 +1498,72 @@ await test("CRM: sheet and email both failing is still delivery-failed even if t
   assert.ok(calls.blocked.some((b) => b.layer === "delivery-failed"));
 });
 
+
+// ── File fields (2.84.0) ─────────────────────────────────────────
+const FILE_CONFIG = { ...CONFIG, extraFields: [{ name: "resume", label: "Resume", file: "pdf" }] };
+const PDF_BYTES = new TextEncoder().encode("%PDF-1.7\n%fake test pdf\n%%EOF\n");
+function multipartReq(fields, file, headers = {}) {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(fields)) fd.append(k, String(v));
+  if (file) fd.append("resume", file);
+  return new Request("https://www.testplumbing.com/api/careers", {
+    method: "POST",
+    headers: { origin: "https://www.testplumbing.com", "x-lead-form": "fetch", ...headers },
+    body: fd,
+  });
+}
+const goodApplicant = () => { const l = goodLead(); delete l.address; return l; };
+
+await test("file: a real PDF is delivered and attached; sheet/email get only a description", async () => {
+  const res = await handleLead(multipartReq(goodApplicant(), new File([PDF_BYTES], "my cv <b>.pdf", { type: "application/pdf" })), FILE_CONFIG);
+  const data = await res.json();
+  assert.equal(data.delivered, true);
+  assert.equal(calls.email.length, 1);
+  const att = calls.email[0].attachments;
+  assert.equal(att.length, 1);
+  assert.equal(att[0].filename, "Resume - Jane Rivera.pdf", "named by us, never the visitor's filename");
+  assert.deepEqual(Buffer.from(att[0].content, "base64"), Buffer.from(PDF_BYTES), "bytes arrive intact");
+  assert.match(calls.email[0].html, /PDF attached \(1 KB\)/);
+  assert.ok(!calls.email[0].html.includes("<b>"), "filename never reaches the email");
+  assert.equal(calls.sheet[0].resume, "PDF attached (1 KB)");
+});
+
+await test("file: a .docx gets a visible message, nothing is sent", async () => {
+  const res = await handleLead(multipartReq(goodApplicant(), new File(["PK\x03\x04 word"], "cv.docx")), FILE_CONFIG);
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).errors.resume, "Please attach your resume as a PDF file.");
+  assert.equal(calls.email.length, 0);
+});
+
+await test("file: an .exe renamed .pdf is caught by its bytes", async () => {
+  const res = await handleLead(multipartReq(goodApplicant(), new File(["MZ\x90\x00 not a pdf"], "cv.pdf")), FILE_CONFIG);
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).errors.resume, "Please attach your resume as a PDF file.");
+  assert.equal(calls.email.length, 0);
+});
+
+await test("file: missing résumé gets a visible message", async () => {
+  const res = await handleLead(multipartReq(goodApplicant(), null), FILE_CONFIG);
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).errors.resume, "Please attach your resume as a PDF.");
+});
+
+await test("file: over the size limit gets a visible message, not a silent withhold", async () => {
+  const big = new Uint8Array(4 * 1024 * 1024 + MAX_BODY_BYTES + 10);
+  big.set(PDF_BYTES);
+  const res = await handleLead(multipartReq(goodApplicant(), new File([big], "cv.pdf")), FILE_CONFIG);
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).errors.resume, "Please attach a PDF under 4 MB.");
+  assert.equal(calls.email.length, 0);
+});
+
+await test("file: a site WITHOUT a file field still caps multipart at 64 KB", async () => {
+  const big = new Uint8Array(MAX_BODY_BYTES + 10);
+  const res = await handleLead(multipartReq(goodLead(), new File([big], "x.pdf")), CONFIG);
+  assert.equal((await res.json()).ok, true);
+  assert.equal(calls.email.length, 0, "withheld as too-large");
+});
+
 console.warn = quiet.warn;
 console.error = quiet.error;
 console.log = quiet.log;

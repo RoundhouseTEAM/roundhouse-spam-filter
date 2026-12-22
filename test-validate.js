@@ -13,6 +13,8 @@ import {
   MESSAGE_MAX,
   offlineMessage,
   deliveryFailedMessage,
+  validateFile,
+  FILE_MAX_BYTES,
 } from "./validate.js";
 
 let passed = 0;
@@ -207,5 +209,35 @@ test("fallback messages: a phone says call, an email says email", () => {
   assert.match(deliveryFailedMessage("sue@example.org"), /Please email us at sue@example\.org and/);
   assert.match(offlineMessage("sue@example.org"), /or email us at sue@example\.org\.$/);
 });
+
+
+// ── File fields (2.84.0) ─────────────────────────────────────────
+{
+  const resume = { name: "resume", label: "Resume", file: "pdf" };
+  test("file: required by default, with a visible message", () => {
+    assert.equal(validateFile(resume, undefined), "Please attach your resume as a PDF.");
+    assert.equal(validateFile(resume, { name: "a.pdf", size: 0 }), "Please attach your resume as a PDF.");
+  });
+  test("file: a PDF under the limit passes", () => {
+    assert.equal(validateFile(resume, { name: "Jane CV.PDF", size: 120_000, pdf: true }), "");
+  });
+  test("file: other types are refused by name", () => {
+    for (const n of ["cv.docx", "cv.doc", "cv.exe", "cv.pdf.exe", "cv"]) {
+      assert.equal(validateFile(resume, { name: n, size: 1000 }), "Please attach your resume as a PDF file.", n);
+    }
+  });
+  test("file: a renamed non-PDF is refused by its bytes", () => {
+    assert.equal(validateFile(resume, { name: "cv.pdf", size: 1000, pdf: false }), "Please attach your resume as a PDF file.");
+  });
+  test("file: over 4 MB is refused, and maxBytes can't raise the cap", () => {
+    assert.equal(validateFile(resume, { name: "cv.pdf", size: FILE_MAX_BYTES + 1, pdf: true }), "Please attach a PDF under 4 MB.");
+    assert.equal(validateFile({ ...resume, maxBytes: 50e6 }, { name: "cv.pdf", size: FILE_MAX_BYTES + 1, pdf: true }), "Please attach a PDF under 4 MB.");
+  });
+  test("file: required:false allows none; validateLead routes file fields", () => {
+    assert.equal(validateFile({ ...resume, required: false }, undefined), "");
+    const errs = validateLead({ name: "Jane Rivera", phone: "(512) 555-2100", email: "j@example.com", message: "hi there" }, [resume]);
+    assert.equal(errs.resume, "Please attach your resume as a PDF.");
+  });
+}
 
 console.log(`validate: ${passed} passed`);

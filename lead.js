@@ -81,6 +81,8 @@ import {
   isChecked,
   deliveryFailedMessage,
   STANDARD_FIELDS,
+  FILE_MAX_BYTES,
+  PDF_MAGIC,
 } from "./validate.js";
 
 /**
@@ -233,12 +235,30 @@ h1{font-size:22px}li{margin:6px 0}a{color:#1d4ed8;font-weight:600}</style></head
   });
 }
 
-async function readBody(req) {
+async function readBody(req, fileFields = []) {
   const type = req.headers.get("content-type") ?? "";
-  const native = !type.includes("application/json");
+  // The shared form's fetch upload (2.84.0) marks itself with a header: it reads a JSON
+  // answer, while a no-JS native post follows a redirect. Both arrive as multipart.
+  const fetched = req.headers.get("x-lead-form") === "fetch";
+  const native = !type.includes("application/json") && !fetched;
+  // A form with a file field (2.84.0) may carry the file on top of the usual fields.
+  const max = fileFields.length && type.includes("multipart/form-data") ? MAX_BODY_BYTES + FILE_MAX_BYTES : MAX_BODY_BYTES;
   // Refuse by the declared size before reading anything, then check what actually arrived.
   const declared = Number(req.headers.get("content-length") ?? "");
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return { body: {}, native, tooLarge: declared };
+  if (Number.isFinite(declared) && declared > max) return { body: {}, native, tooLarge: declared };
+  if (fileFields.length && type.includes("multipart/form-data")) {
+    // Bytes, not text: decoding a PDF as UTF-8 would corrupt it.
+    const buf = await req.arrayBuffer();
+    if (buf.byteLength > max) return { body: {}, native, tooLarge: buf.byteLength };
+    const fd = await new Response(buf, { headers: { "content-type": type } }).formData();
+    const body = {};
+    const files = {};
+    for (const [k, v] of fd.entries()) {
+      if (typeof v === "string") body[k] = v;
+      else if (fileFields.some((f) => f.name === k) && v.size > 0) files[k] = v;
+    }
+      return { body, files, native: !fetched };
+  }
   const text = await req.text();
   const bytes = new TextEncoder().encode(text).length;
   if (bytes > MAX_BODY_BYTES) return { body: {}, native, tooLarge: bytes };
@@ -576,6 +596,7 @@ async function deliverByEmail(site, config, lead, emailOpts) {
           ...(lead.email ? { reply_to: lead.email } : {}),
           subject: `${config.subjectPrefix ?? ""}New Lead — ${lead.name || "(no name)"} | ${config.businessName}`,
           html: emailHtml(lead, config, emailOpts),
+          ...(emailOpts?.attachments?.length ? { attachments: emailOpts.attachments } : {}),
         }),
       },
       EMAIL_TIMEOUT_MS
@@ -660,6 +681,19 @@ export async function deliverLead({ site, config, lead, leadId, record, flags = 
 }
 
 /**
+ * Resend attachments for the uploaded files. Named from the field label and the lead's
+ * name ("Resume - Jane Rivera.pdf"), cleaned to plain characters, never the visitor's
+ * own filename.
+ */
+function emailAttachments(attachments, lead) {
+  const clean = (s) => String(s).replace(/[^A-Za-z0-9 ._-]+/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+  return attachments.map(({ field, bytes }) => ({
+    filename: `${clean(field.label || field.name) || "Attachment"} - ${clean(lead.name) || "applicant"}.pdf`,
+    content: Buffer.from(bytes).toString("base64"),
+  }));
+}
+
+/**
  * @param {Request} req
  * @param {import("./lead").LeadConfig} config
  * @returns {Promise<Response>}
@@ -678,9 +712,18 @@ export async function handleLead(req, config) {
   let lead = {};
   const monitor = isMonitorRequest(req);
 
+  const fileFields = extraFields.filter((f) => f.file && !f.hidden);
+
   try {
-    const parsed = await readBody(req);
+    const parsed = await readBody(req, fileFields);
     native = parsed.native;
+    if (parsed.tooLarge && fileFields.length) {
+      // A person can pick a file that's too big (2.84.0): tell them, never withhold.
+      const errors = { [fileFields[0].name]: `Please attach a PDF under ${Math.floor(FILE_MAX_BYTES / (1024 * 1024))} MB.` };
+      await afterResponse(logBlocked({ site, layer: "validation", matched: `too large: ${parsed.tooLarge} bytes`, req }));
+      if (native) return htmlPage("Please fix the following", Object.values(errors), req.headers.get("referer") || "/", 400);
+      return json({ ok: false, errors }, 400);
+    }
     if (parsed.tooLarge) {
       // No fields are parsed, so there is nothing to show a visitor — and no real form
       // can produce this.
@@ -698,7 +741,25 @@ export async function handleLead(req, config) {
       // page the browser says it came from.
       source: str(body.source) || (native ? req.headers.get("referer") ?? "" : ""),
     };
+    // File fields (2.84.0): the file stays out of `lead` — the sheet, logs and CRM get only
+    // a description. The visitor's filename is never used (it's free text they control).
+    const files = parsed.files ?? {};
+    const fileChecks = {};
+    const attachments = [];
+    for (const f of fileFields) {
+      const file = files[f.name];
+      if (!file) continue;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const pdf = new TextDecoder().decode(bytes.slice(0, PDF_MAGIC.length)) === PDF_MAGIC;
+      fileChecks[f.name] = { name: file.name, size: bytes.byteLength, pdf };
+      attachments.push({ field: f, bytes });
+    }
     for (const f of extraFields) {
+      if (f.file) {
+        const c = fileChecks[f.name];
+        lead[f.name] = c ? `PDF attached (${Math.max(1, Math.round(c.size / 1024))} KB)` : "";
+        continue;
+      }
       lead[f.name] = f.checkbox ? (isChecked(body[f.name]) ? "Yes" : "") : str(body[f.name]);
     }
     lead.phoneDigits = normalizePhone(lead.phone);
@@ -763,7 +824,7 @@ export async function handleLead(req, config) {
     if (markup) return withhold("link-markup", markup);
 
     // 3. Validation — visible, per field.
-    const errors = validateLead(lead, extraFields);
+    const errors = validateLead({ ...lead, ...fileChecks }, extraFields);
     if (Object.keys(errors).length) {
       if (monitor) return json({ ok: false, errors, monitor: { validation: errors } }, 400);
       await afterResponse(
@@ -889,7 +950,12 @@ export async function handleLead(req, config) {
 
     if (monitor) {
       const sheetConfigured = Boolean(config.sheetWebhook ?? process.env.GOOGLE_SHEET_WEBHOOK);
-      const email = await deliverByEmail(site, { ...config, recipients: [MONITOR_EMAIL_SINK], subjectPrefix: "[MONITOR] " }, lead);
+      const email = await deliverByEmail(
+        site,
+        { ...config, recipients: [MONITOR_EMAIL_SINK], subjectPrefix: "[MONITOR] " },
+        lead,
+        attachments.length ? { attachments: emailAttachments(attachments, lead) } : undefined
+      );
       return json({
         ok: true,
         delivered: false,
@@ -905,7 +971,8 @@ export async function handleLead(req, config) {
     }
 
     // 8–9. Deliver and log.
-    const { captured } = await deliverLead({ site, config, lead, leadId, record, flags, logFields });
+    const emailOpts = attachments.length ? { attachments: emailAttachments(attachments, lead) } : undefined;
+    const { captured } = await deliverLead({ site, config, lead, leadId, record, flags, logFields, emailOpts });
 
     if (!captured) {
       const msg = deliveryFailedMessage(businessPhone);

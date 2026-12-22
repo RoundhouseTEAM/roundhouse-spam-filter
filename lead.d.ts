@@ -106,7 +106,7 @@ export declare function deliverLead(input: {
   record: Record<string, unknown>;
   flags?: string[];
   logFields: Record<string, unknown>;
-  emailOpts?: { heading?: string; sourceLabel?: string; details?: Array<[string, string]> };
+  emailOpts?: { heading?: string; sourceLabel?: string; details?: Array<[string, string]>; attachments?: Array<{ filename: string; content: string }> };
 }): Promise<{ captured: boolean; sheet: unknown; email: unknown }>;
 export declare function handleLead(req: Request, config: LeadConfig): Promise<Response>;
 export default handleLead;

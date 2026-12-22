@@ -216,6 +216,7 @@ export default function LeadForm({
       ...extraFields.filter((f) => f.checkbox && !f.hidden).map((f) => [f.name]),
     ];
   const extraByName = Object.fromEntries(extraFields.map((f) => [f.name, f]));
+  const fileFields = extraFields.filter((f) => f.file && !f.hidden);
 
   const labelFor = (name: string) =>
     labels[name] ?? DEFAULT_LABELS[name] ?? extraByName[name]?.label ?? name;
@@ -241,6 +242,18 @@ export default function LeadForm({
       if (typeof v === "string") values[k] = v;
     }
     return values;
+  }
+
+  /** The files picked in `file` fields (2.84.0), by field name. Empty picks are left out. */
+  function readFiles(): Record<string, File> {
+    const files: Record<string, File> = {};
+    const form = formRef.current;
+    if (!form) return files;
+    for (const f of fileFields) {
+      const v = new FormData(form).get(f.name);
+      if (v && typeof v !== "string" && v.size > 0) files[f.name] = v;
+    }
+    return files;
   }
 
   function focusFirstError(errs: Record<string, string>) {
@@ -276,7 +289,8 @@ export default function LeadForm({
     setFormError("");
 
     const values = readValues();
-    const errs = validateLead(values, extraFields);
+    const files = readFiles();
+    const errs = validateLead({ ...values, ...files }, extraFields);
     if (Object.keys(errs).length) {
       setErrors(errs);
       focusFirstError(errs);
@@ -291,19 +305,29 @@ export default function LeadForm({
     const honeypot = formRef.current?.querySelector<HTMLInputElement>('input[name="referral_code"]');
     const honeypotAutofilled = Boolean(honeypot?.value) && wasAutofilled(honeypot);
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...values,
-          ...hiddenValues,
-          // Both ends on the visitor's own clock, so a wrong device clock can't matter.
-          _elapsed: openedAt.current ? Date.now() - openedAt.current : undefined,
-          _ts: openedAt.current,
-          ...(honeypotAutofilled ? { _hp_autofill: 1 } : {}),
-          source: window.location.href,
-        }),
-      });
+      const payload: Record<string, unknown> = {
+        ...values,
+        ...hiddenValues,
+        // Both ends on the visitor's own clock, so a wrong device clock can't matter.
+        _elapsed: openedAt.current ? Date.now() - openedAt.current : undefined,
+        _ts: openedAt.current,
+        ...(honeypotAutofilled ? { _hp_autofill: 1 } : {}),
+        source: window.location.href,
+      };
+      let res: Response;
+      if (fileFields.length) {
+        // A file can't ride in JSON (2.84.0): multipart, and the browser sets the boundary.
+        const fd = new FormData();
+        for (const [k, v] of Object.entries(payload)) if (v !== undefined) fd.append(k, String(v));
+        for (const [k, file] of Object.entries(files)) fd.append(k, file);
+        res = await fetch(endpoint, { method: "POST", headers: { "X-Lead-Form": "fetch" }, body: fd });
+      } else {
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
       const data = await res.json().catch(() => ({}) as Record<string, unknown>);
 
       if (res.ok && data.ok) {
@@ -398,7 +422,26 @@ export default function LeadForm({
     };
 
     let control: ReactNode;
-    if (name === "message" || extra?.multiline) {
+    if (extra?.file) {
+      // PDF only (2.84.0). `accept` only filters the picker; the server checks the bytes.
+      control = (
+        <input
+          id={id}
+          name={name}
+          type="file"
+          accept="application/pdf,.pdf"
+          required={required}
+          className={fieldClass}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          onChange={(ev) => {
+            const file = ev.currentTarget.files?.[0];
+            const msg = validateField(name, file, extraFields);
+            if (msg !== (errors[name] ?? "")) setErrors((prev) => ({ ...prev, [name]: msg }));
+          }}
+        />
+      );
+    } else if (name === "message" || extra?.multiline) {
       // No maxLength on the message: the browser would silently cut a pasted description
       // at 600 characters and the visitor would never know. Over the limit, the counter
       // shows it and validation asks them to shorten it.
@@ -481,6 +524,7 @@ export default function LeadForm({
       ref={formRef}
       action={endpoint}
       method="post"
+      encType={fileFields.length ? "multipart/form-data" : undefined}
       noValidate={hydrated}
       onSubmit={onSubmit}
       className={cn.form}

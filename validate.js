@@ -176,7 +176,43 @@ export function selectPlaceholder(label) {
 
 const ZIP_RE = /^\d{5}(-\d{4})?$/;
 
+/**
+ * Largest file a `file` field takes (2.84.0). Vercel refuses any request body over
+ * 4.5 MB before our code runs, so the file plus the rest of the form has to fit under it.
+ */
+export const FILE_MAX_BYTES = 4 * 1024 * 1024;
+
+/** The first bytes of every PDF. A renamed .docx or .exe doesn't start with them. */
+export const PDF_MAGIC = "%PDF-";
+
+function fileMaxBytes(field) {
+  return Math.min(field.maxBytes ?? FILE_MAX_BYTES, FILE_MAX_BYTES);
+}
+
+/**
+ * A `file` field (2.84.0, Local Roots careers résumé): PDF only. `file` is a browser File,
+ * or on the server `{ name, size, pdf }`, where `pdf` says whether the bytes start with
+ * %PDF- (the name alone can be faked). Missing or empty counts as not attached.
+ */
+export function validateFile(field, file) {
+  const label = (field.label || field.name).toLowerCase();
+  const attached = file && typeof file === "object" && Number(file.size) > 0;
+  if (!attached) {
+    if (!isRequiredExtra(field)) return "";
+    return field.requiredMessage || `Please attach your ${label} as a PDF.`;
+  }
+  if (!/\.pdf$/i.test(String(file.name ?? "")) || file.pdf === false) {
+    return `Please attach your ${label} as a PDF file.`;
+  }
+  const max = fileMaxBytes(field);
+  if (Number(file.size) > max) {
+    return `Please attach a PDF under ${Math.floor(max / (1024 * 1024))} MB.`;
+  }
+  return "";
+}
+
 function validateExtra(field, value) {
+  if (field.file) return validateFile(field, value);
   const v = String(value ?? "").trim();
   const label = field.label || field.name;
   const required = isRequiredExtra(field);

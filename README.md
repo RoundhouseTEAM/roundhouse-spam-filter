@@ -147,6 +147,22 @@ Every rule was derived from real spam across Alpha Omega, Newmans, and Indiana F
 not guessed. `test.js` holds those real submissions plus real paying customers, so
 changes can be validated against both.
 
+## File uploads — PDF only (2.84.0)
+
+A form that needs a file (a careers résumé) declares it as an extra field:
+
+```ts
+extraFields: [{ name: "resume", label: "Resume", file: "pdf" }]
+```
+
+- **PDF only.** Checked by name in the browser and by the file's first bytes (`%PDF-`) on
+  the server, so a renamed .docx or .exe is refused with a visible message.
+- **Required** like every visible field. **4 MB max** (Vercel refuses bodies over 4.5 MB).
+- The file is **emailed to the client as an attachment** named `Resume - <Name>.pdf` —
+  never the visitor's own filename. The sheet, CRM and logs get only `PDF attached (120 KB)`.
+- The form posts `multipart/form-data` (with an `X-Lead-Form: fetch` header) only when it
+  has a file field; every other site's form still posts JSON, unchanged.
+
 ## Install
 
 ```bash

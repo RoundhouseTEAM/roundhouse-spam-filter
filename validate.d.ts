@@ -23,7 +23,20 @@ export interface ExtraField {
   checkbox?: boolean;
   /** Overrides the default "Please enter your …" / consent message when required and missing. */
   requiredMessage?: string;
+  /**
+   * "pdf" (2.84.0): a file upload that takes PDFs only (checked by name AND by the file's
+   * first bytes). Emailed to the client as an attachment; the sheet and logs get only
+   * "PDF attached (120 KB)". The form posts multipart when it has one.
+   */
+  file?: "pdf";
+  /** For a `file` field. Defaults to, and can't exceed, FILE_MAX_BYTES (4 MB). */
+  maxBytes?: number;
 }
+
+export declare const FILE_MAX_BYTES: number;
+export declare const PDF_MAGIC: string;
+/** Validates a `file` field's value: a browser File, or on the server `{ name, size, pdf }`. */
+export declare function validateFile(field: ExtraField, file: unknown): string;
 
 export declare const MESSAGE_MAX: number;
 export declare const NAME_MAX: number;
