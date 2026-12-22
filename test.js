@@ -669,6 +669,42 @@ const MUST_BLOCK = [
     name: "Ken", email: "sender@gmail.com", phone: "5551234567",
     message: "Let us run a free analysis for you at https://getfamous.io",
   },
+  // Philip, 2026-12-22 — three pitches delivered after 2.82.0.
+  {
+    label: "Christy Mark guest-post pitch as sent (Two Brothers, 2026-12-22)",
+    name: "Christy Mark", email: "christy@zoomwings.co.uk", phone: "9873788700",
+    message: "Increase Organic Traffic with Targeted Guest Posts",
+  },
+  {
+    label: "guest-post wording only, from gmail",
+    name: "Christy", email: "sender@gmail.com", phone: "5551234567",
+    message: "We offer targeted guest posts on high-authority sites.",
+  },
+  {
+    label: "Virtual Estimation pitch as sent (Master Pro, 2026-12-22)",
+    name: "Sarah Bennett", email: "quotes@thevirtualestimation.com", phone: "3862967048",
+    message: "Hey,\nNeed help with estimates for your upcoming bids?\nWe provide detailed quantity takeoffs and cost estimates across all CSI divisions and trades, with fast turnaround so you can bid with confidence.\nPlease share your plans with us for a quick quote.\nFeel free to reach out! Email: quotes@thevirtualestimation.com\nThanks\nBest Regards\nMarketing Team,\nVirtual Estimation LLC",
+  },
+  {
+    label: "Virtual Estimation wording only, new domain and number",
+    name: "Sarah", email: "sender@gmail.com", phone: "5551234567",
+    message: "We provide detailed quantity takeoffs and cost estimates across all CSI divisions.",
+  },
+  {
+    label: "Virtual Estimation number only",
+    name: "Sarah", email: "sender@gmail.com", phone: "(386) 296-7048",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Franchise Creator pitch as sent (Proverbs, 2026-12-22)",
+    name: "John Romney", email: "development@franchisecreator.com", phone: "800-216-5112",
+    message: "Subject: Franchising Proverbs Plumbing\n\nHello, I'm John Romney with Franchise Creator. This is a business enquiry, not a plumbing service request. Franchise Creator has worked with more than 1,300 brands over 15+ years, helping business owners explore franchising and whether it is the right next step. Would you be open to a brief conversation about franchising Proverbs Plumbing?\n\nSchedule here: https://franchisecreator.com/contact-form-bookings/",
+  },
+  {
+    label: "Franchise Creator wording only, new domain and number",
+    name: "John", email: "sender@gmail.com", phone: "5551234567",
+    message: "This is a business enquiry, not a plumbing service request.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -678,6 +714,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "franchise owner, guest bathroom and a contractor with plans (2026-12-22 wording never blocks on 'franchise', 'guest', 'takeoffs' or 'estimate')",
+    name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",
+    message: "I own a franchise restaurant and the kitchen drain is backed up. Also the guest bathroom toilet runs at my house. Separately, I'm a builder: can you send an estimate off our plans and takeoffs for a new duplex?",
+  },
   {
     label: "GC asking for a plumbing bid off takeoffs, and a homeowner with an Xactimate estimate (Pro Bids wording never blocks on 'bid', 'takeoff' or 'Xactimate')",
     name: "Adam Fred", email: "customer@gmail.com", phone: "5551234567",

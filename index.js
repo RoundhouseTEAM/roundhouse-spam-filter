@@ -104,6 +104,9 @@ export const BLOCKED_EMAIL_DOMAINS = [
   "northfoxdigital.com", // "Neil Fox", "I'm writing an article about your business" pitch (CM&M), Philip 2026-12-14
   "probidsinc.com", // "Adam Fred", Pro Bids Inc outsourced estimating/takeoffs pitch (The Dam Plumber), Philip 2026-12-14
   "getfamous.io", // "Ken Barton", "how you rank on ChatGPT" free AI-visibility analysis pitch (Alpha Omega), Philip 2026-12-15
+  "zoomwings.co.uk", // "Christy Mark", targeted guest posts pitch (Two Brothers), Philip 2026-12-22
+  "thevirtualestimation.com", // "Sarah Bennett", Virtual Estimation LLC takeoffs pitch (Master Pro), Philip 2026-12-22
+  "franchisecreator.com", // "John Romney", Franchise Creator franchising pitch (Proverbs), Philip 2026-12-22
   // Philip, 2026-12-18 — pitches still reaching clients in the 2026-11-09..12-17 review:
   "tradewinleads.com", // "Mike Anwar", pay-per-lead / free-website pitch (2 Brothers, Master Pro, Indiana Flow)
   "signalsetbase.com", // "Sunny Gupta", free AI-ideas call (Adair)
@@ -361,6 +364,19 @@ export const BLOCKED_KEYWORDS = [
   "outsource estimating",
   "extra estimating capacity",
   "missing bids because of workload",
+  // Philip, 2026-12-22. "Sarah Bennett" / Virtual Estimation LLC (Master Pro) — same rule as
+  // Pro Bids above: never bare "estimate", "takeoff", "plans" or "quote".
+  "detailed quantity takeoffs",
+  "all csi divisions",
+  // "John Romney" / Franchise Creator (Proverbs). Never bare "franchise": "I own a
+  // franchise restaurant and the kitchen drain is backed up" is a commercial job.
+  "not a plumbing service request",
+  "franchising your business",
+  "franchise creator",
+  // "Christy Mark" (zoomwings.co.uk) guest-post pitch (Two Brothers). Never bare "guest":
+  // "the guest bathroom toilet runs" is a job.
+  "targeted guest posts",
+  "increase organic traffic",
 ];
 
 // TLDs no real customer sends from.
@@ -396,6 +412,8 @@ export const BLOCKED_PHONES = [
   "8484442750", // "Paloma munoz", generic inquiry template (IrriGators), Philip 2026-12-14
   "9783557611", // "Neil Fox", northfoxdigital.com article pitch (CM&M), Philip 2026-12-14
   "3233520081", // "Adam Fred", probidsinc.com estimating pitch (The Dam Plumber), Philip 2026-12-14
+  "3862967048", // "Sarah Bennett", Virtual Estimation LLC (Master Pro), Philip 2026-12-22
+  "8002165112", // "John Romney", Franchise Creator (Proverbs), Philip 2026-12-22
   "9497046656", // "Mike Anwar", tradewinleads.com pitch (2 Brothers, Master Pro, Indiana Flow), Philip 2026-12-18
   "2062460430", // "Chad Fisher", robot-footage pitch (Newman's, Indiana Flow), Philip 2026-12-18
 ];
