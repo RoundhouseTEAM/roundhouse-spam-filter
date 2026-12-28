@@ -785,6 +785,26 @@ const MUST_BLOCK = [
     name: "Pam", email: "sender@gmail.com", phone: "(813) 557-0048",
     message: "Hi, quick question for the owner.",
   },
+  // Philip, 2026-12-28 — delivered unflagged to Alpha Omega.
+  {
+    label: "Abdul Basit Google Ads pitch as sent (Alpha Omega, 2026-12-26)",
+    name: "Abdul Basit", email: "abdulmateen02019@gmail.com", phone: "7373782866",
+    message: "Hi,\n\nI'm a young google ads specialist. \n\nI need a chance to help you grow your business. \n\nDo you have few minutes to interview me please?\n\nI have experience with google ads.\n\nYou only pay me if you get results. \n\nAbdul,\n(737) 378-2866\nLocalAdsHouse.com",
+  },
+  ...["You only pay me if you get results.", "I need a chance to help you grow your business.", "See LocalAdsHouse for details.", "See localadshouse.com"].map((message) => ({
+    label: `Abdul Basit wording only, new sender: ${message}`,
+    name: "Abe", email: "sender@gmail.com", phone: "5551234567", message,
+  })),
+  {
+    label: "Abdul Basit address only",
+    name: "Abe", email: "abdulmateen02019@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Abdul Basit number only",
+    name: "Abe", email: "sender@gmail.com", phone: "(737) 378-2866",
+    message: "Hi, quick question for the owner.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -794,6 +814,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer from a Google ad, and a job applicant (Abdul Basit wording never blocks on 'google ads', 'interview' or his name)",
+    name: "Abdul Basit", email: "customer@gmail.com", phone: "5551234567",
+    message: "I saw your google ads and need a water heater replaced. Also my son is a young plumber with experience, do you have a few minutes to interview him?",
+  },
   {
     label: "customer mentioning the homepage and a free estimate (Pamela Rodger wording never blocks on 'homepage', 'preview' or 'free')",
     name: "Pamela Jones", email: "customer@gmail.com", phone: "5551234567",

@@ -155,12 +155,14 @@ export const BLOCKED_EMAILS = [
   "hawkinsd952@gmail.com", // "Hawkins Park", "request the document" phishing lure (Power Construction), Philip 2026-12-28
   "estimator.oliviagrace@gmail.com", // "Olivia Grace", outsourced-estimating pitch (Proverbs), Philip 2026-12-28
   "pamelasrodger@gmail.com", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
+  "abdulmateen02019@gmail.com", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
 // BLOCKED_EMAIL_DOMAINS entry) in its name or message is withheld, whatever address
 // it was sent from. Bare domain, lowercase — subdomains and "www." are covered.
 export const BLOCKED_SITES = [
+  "localadshouse.com", // "Abdul Basit", Google Ads pitch (Alpha Omega), Philip 2026-12-28
   "adsmogul.com", // ad-agency pitch, Philip 2026-09-17
   "contractorsranked.com", // in the message body, Philip 2026-11-02
   "veraforma.fit", // VeraForma staff-fitness-app pitch (Andrews), Philip 2026-11-19
@@ -406,6 +408,11 @@ export const BLOCKED_KEYWORDS = [
   // unflagged. Never bare "homepage", "preview" or "free".
   "free homepage preview",
   "homepage preview for you",
+  // "Abdul Basit" (localadshouse.com) Google Ads pitch (Alpha Omega), Philip 2026-12-28 —
+  // delivered unflagged. Never bare "google ads" ("I saw your Google ads") or "interview".
+  "you only pay me if you get results",
+  "chance to help you grow your business",
+  "local ads house", // also "LocalAdsHouse"
 ];
 
 // TLDs no real customer sends from.
@@ -449,6 +456,7 @@ export const BLOCKED_PHONES = [
   "7137142149", // "Hawkins Park", "request the document" phishing lure (Power Construction), Philip 2026-12-28
   "6469304111", // "Olivia Grace", outsourced-estimating pitch (Proverbs), Philip 2026-12-28
   "8135570048", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
+  "7373782866", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
