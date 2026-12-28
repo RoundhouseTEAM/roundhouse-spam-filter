@@ -705,6 +705,26 @@ const MUST_BLOCK = [
     name: "John", email: "sender@gmail.com", phone: "5551234567",
     message: "This is a business enquiry, not a plumbing service request.",
   },
+  // Philip, 2026-12-28 — delivered unflagged to CM&M.
+  {
+    label: "elijah tasklon pitch as sent (CM&M, 2026-12-28)",
+    name: "elijah tasklon", email: "otpdavid655@gmail.com", phone: "+14378899728",
+    message: "Subject: contact inquiry\n\nHi CM&M Plumbing team,\n\nI noticed your hours are Mon-Fri 8-5 and closed weekends, despite an emergency plumbers page. That mismatch can lose urgent enquiries or confuse customers when help is needed most.\n\nI help plumbing companies turn more visits into calls and booked jobs by fixing these trust and enquiry gaps. Open to a short, specific breakdown of what I would change for CM&M first? No obligation - keep the ideas either way.\n\nThanks,\nelijah tasklon\n+14378899728",
+  },
+  ...["I help plumbing companies get found.", "We fix trust and enquiry gaps.", "We fix trust and inquiry gaps.", "We turn more visits into calls."].map((message) => ({
+    label: `elijah tasklon wording only, new sender: ${message}`,
+    name: "Eli", email: "sender@gmail.com", phone: "5551234567", message,
+  })),
+  {
+    label: "elijah tasklon address only",
+    name: "Eli", email: "otpdavid655@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "elijah tasklon number only",
+    name: "Eli", email: "sender@gmail.com", phone: "(437) 889-9728",
+    message: "Hi, quick question for the owner.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -714,6 +734,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer asking about weekend hours (2026-12-28 wording never blocks on hours, 'booked', 'enquiry' or 'no obligation')",
+    name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",
+    message: "I noticed your hours are Mon-Fri 8-5 and closed weekends, but you have an emergency plumbers page. Can you help this Saturday? I booked a job with another company and they never showed. This is just an enquiry, a no obligation quote is fine.",
+  },
   {
     label: "franchise owner, guest bathroom and a contractor with plans (2026-12-22 wording never blocks on 'franchise', 'guest', 'takeoffs' or 'estimate')",
     name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",

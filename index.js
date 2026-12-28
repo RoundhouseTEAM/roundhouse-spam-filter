@@ -151,6 +151,7 @@ export const BLOCKED_EMAILS = [
   "richardmorris.com@gmail.com", // "Richard Morris", website-redesign pitch (IrriGators)
   "rachelwilsonrachel4@gmail.com", // "Rachel Wilson", free redesign-mockup pitch (IrriGators)
   "mvmarcovillarreal49@gmail.com", // "Marco Mkt", website design-audit pitch (Power Construction)
+  "otpdavid655@gmail.com", // "elijah tasklon", "trust and enquiry gaps" website pitch (CM&M), Philip 2026-12-28
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -377,6 +378,14 @@ export const BLOCKED_KEYWORDS = [
   // "the guest bathroom toilet runs" is a job.
   "targeted guest posts",
   "increase organic traffic",
+  // "elijah tasklon" website-conversions pitch (CM&M), Philip 2026-12-28 — delivered
+  // unflagged: a real browser and a tailored opener about the client's hours. Never bare
+  // "booked jobs", "closed weekends", "emergency plumbers page" or "no obligation":
+  // customers write all of them.
+  "i help plumbing companies",
+  "trust and enquiry gaps",
+  "trust and inquiry gaps",
+  "turn more visits into calls",
 ];
 
 // TLDs no real customer sends from.
@@ -416,6 +425,7 @@ export const BLOCKED_PHONES = [
   "8002165112", // "John Romney", Franchise Creator (Proverbs), Philip 2026-12-22
   "9497046656", // "Mike Anwar", tradewinleads.com pitch (2 Brothers, Master Pro, Indiana Flow), Philip 2026-12-18
   "2062460430", // "Chad Fisher", robot-footage pitch (Newman's, Indiana Flow), Philip 2026-12-18
+  "4378899728", // "elijah tasklon", "trust and enquiry gaps" website pitch (CM&M), Philip 2026-12-28
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
