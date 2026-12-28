@@ -725,6 +725,66 @@ const MUST_BLOCK = [
     name: "Eli", email: "sender@gmail.com", phone: "(437) 889-9728",
     message: "Hi, quick question for the owner.",
   },
+  // Philip, 2026-12-28 — fake project, delivered unflagged to Power Construction.
+  {
+    label: "Hawkins Park document lure as sent (Power Construction, 2026-12-28)",
+    name: "Hawkins Park", email: "hawkinsd952@gmail.com", phone: "17137142149",
+    message: "Hello,\n\nWe’re looking for a deck contractor to assess our project, recommend options, and provide an estimate. We checked your service area, and the project appears to be within the area you serve.\n\nThe address entered on this form is for correspondence. You’ll find the job site address in our project proposal document, along with site photos, approximate dimensions, a description of the work we’re considering, and notes on how we plan to use the space.\n\nPlease reply by email to request the document. We’ll send it for your review and would appreciate your estimate, along w",
+  },
+  ...["The address entered on this form is for correspondence.", "Please reply by email to request the document.", "You'll find the job site address in our project proposal document."].map((message) => ({
+    label: `Hawkins Park wording only, new sender: ${message}`,
+    name: "Hal", email: "sender@gmail.com", phone: "5551234567", message,
+  })),
+  {
+    label: "Hawkins Park address only",
+    name: "Hal", email: "hawkinsd952@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Hawkins Park number only",
+    name: "Hal", email: "sender@gmail.com", phone: "(713) 714-2149",
+    message: "Hi, quick question for the owner.",
+  },
+  // Philip, 2026-12-28 — delivered unflagged to Proverbs.
+  {
+    label: "Olivia Grace estimating pitch as sent (Proverbs, 2026-12-28)",
+    name: "Olivia Grace", email: "estimator.oliviagrace@gmail.com", phone: "16469304111",
+    message: "Hello,\n\nWe are a team of professional estimators providing accurate quantity takeoffs, material takeoffs, labor calculations, and detailed cost estimates for residential, commercial, and industrial projects.\nWe would be happy to support your upcoming projects with our estimating services.\n\nCelebrate the New Year with savings! We're offering an exclusive 30% discount on all projects until January 1st. Best wishes for a successful year.\nWork samples are available upon request.\n\nBest regards,\nOlivia Grace\nProfessional Estimator",
+  },
+  ...["We are a team of professional estimators.", "We provide accurate quantity takeoffs.", "Let us support your projects with our estimating services."].map((message) => ({
+    label: `Olivia Grace wording only, new sender: ${message}`,
+    name: "Olive", email: "sender@gmail.com", phone: "5551234567", message,
+  })),
+  {
+    label: "Olivia Grace address only",
+    name: "Olive", email: "estimator.oliviagrace@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Olivia Grace number only",
+    name: "Olive", email: "sender@gmail.com", phone: "(646) 930-4111",
+    message: "Hi, quick question for the owner.",
+  },
+  // Philip, 2026-12-28 — delivered unflagged to IrriGators.
+  {
+    label: "Pamela Rodger homepage-preview pitch as sent (IrriGators, 2026-12-28)",
+    name: "Pamela Rodger", email: "pamelasrodger@gmail.com", phone: "813-557-0048",
+    message: "I made a free homepage preview for you",
+  },
+  ...["I made a free homepage preview", "There is a homepage preview for you"].map((message) => ({
+    label: `Pamela Rodger wording only, new sender: ${message}`,
+    name: "Pam", email: "sender@gmail.com", phone: "5551234567", message,
+  })),
+  {
+    label: "Pamela Rodger address only",
+    name: "Pam", email: "pamelasrodger@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Pamela Rodger number only",
+    name: "Pam", email: "sender@gmail.com", phone: "(813) 557-0048",
+    message: "Hi, quick question for the owner.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -734,6 +794,21 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer mentioning the homepage and a free estimate (Pamela Rodger wording never blocks on 'homepage', 'preview' or 'free')",
+    name: "Pamela Jones", email: "customer@gmail.com", phone: "5551234567",
+    message: "Your homepage says free estimates. Could you preview the yard and quote new sprinklers?",
+  },
+  {
+    label: "GC's estimator asking for a plumbing price (Olivia Grace wording never blocks on 'estimator', 'takeoffs' or 'cost estimate')",
+    name: "Olivia Grace", email: "customer@gmail.com", phone: "5551234567",
+    message: "I'm the estimator for a general contractor. Can you give us a detailed cost estimate for the plumbing on a residential project? I have material takeoffs and labor calculations I can share.",
+  },
+  {
+    label: "out-of-town owner and a GC with documents (2026-12-28 wording never blocks on 'proposal', 'document', 'job site' or 'deck contractor')",
+    name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",
+    message: "We're looking for a deck contractor to give us an estimate. My mailing address is in New York but the job site address is 12 Oak St. I have a project proposal, site photos and approximate dimensions. Reply by email and I will send the document over.",
+  },
   {
     label: "customer asking about weekend hours (2026-12-28 wording never blocks on hours, 'booked', 'enquiry' or 'no obligation')",
     name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",

@@ -152,6 +152,9 @@ export const BLOCKED_EMAILS = [
   "rachelwilsonrachel4@gmail.com", // "Rachel Wilson", free redesign-mockup pitch (IrriGators)
   "mvmarcovillarreal49@gmail.com", // "Marco Mkt", website design-audit pitch (Power Construction)
   "otpdavid655@gmail.com", // "elijah tasklon", "trust and enquiry gaps" website pitch (CM&M), Philip 2026-12-28
+  "hawkinsd952@gmail.com", // "Hawkins Park", "request the document" phishing lure (Power Construction), Philip 2026-12-28
+  "estimator.oliviagrace@gmail.com", // "Olivia Grace", outsourced-estimating pitch (Proverbs), Philip 2026-12-28
+  "pamelasrodger@gmail.com", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -386,6 +389,23 @@ export const BLOCKED_KEYWORDS = [
   "trust and enquiry gaps",
   "trust and inquiry gaps",
   "turn more visits into calls",
+  // "Hawkins Park" fake deck project (Power Construction), Philip 2026-12-28 — a lure to get
+  // the client to email back and open a "project proposal document". Delivered unflagged.
+  // Never bare "proposal", "document", "job site", "correspondence" or "plans": GCs and
+  // property managers write all of them.
+  "entered on this form is for correspondence",
+  "reply by email to request the document",
+  "job site address in our project proposal document",
+  // "Olivia Grace" outsourced-estimating pitch (Proverbs), Philip 2026-12-28 — delivered
+  // unflagged: "accurate", not the listed "detailed", quantity takeoffs. Same rule as Pro
+  // Bids: never bare "takeoff", "estimator" or "cost estimate".
+  "team of professional estimators",
+  "accurate quantity takeoffs",
+  "with our estimating services",
+  // "Pamela Rodger" free website-mockup pitch (IrriGators), Philip 2026-12-28 — delivered
+  // unflagged. Never bare "homepage", "preview" or "free".
+  "free homepage preview",
+  "homepage preview for you",
 ];
 
 // TLDs no real customer sends from.
@@ -426,6 +446,9 @@ export const BLOCKED_PHONES = [
   "9497046656", // "Mike Anwar", tradewinleads.com pitch (2 Brothers, Master Pro, Indiana Flow), Philip 2026-12-18
   "2062460430", // "Chad Fisher", robot-footage pitch (Newman's, Indiana Flow), Philip 2026-12-18
   "4378899728", // "elijah tasklon", "trust and enquiry gaps" website pitch (CM&M), Philip 2026-12-28
+  "7137142149", // "Hawkins Park", "request the document" phishing lure (Power Construction), Philip 2026-12-28
+  "6469304111", // "Olivia Grace", outsourced-estimating pitch (Proverbs), Philip 2026-12-28
+  "8135570048", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
