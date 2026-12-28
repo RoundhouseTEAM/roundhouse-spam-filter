@@ -805,6 +805,25 @@ const MUST_BLOCK = [
     name: "Abe", email: "sender@gmail.com", phone: "(737) 378-2866",
     message: "Hi, quick question for the owner.",
   },
+  // Philip, 2026-12-28 — second pitch from this sender, delivered unflagged to 7 Kings.
+  {
+    label: "Sebastian Grupp pitch as sent, new domain and number (7 Kings, 2026-12-28)",
+    name: "Sebastian Grupp", email: "sebastian@tradebookingdesk.com", phone: "845-935-0302",
+    message: "Hi Trusted Lawn Care Company in Austin TX team — Sebastian from GrowthEngine Digital (not a quote request).\n\nI'm looking for one local contractor in Austin who can handle 5–15 extra homeowner jobs in the next 8 weeks. Are you able to take that on? Just reply to this email.",
+  },
+  ...["Seb from GrowthEngine Digital here.", "Can you handle 5-15 extra homeowner jobs?"].map((message) => ({
+    label: `Sebastian Grupp wording only, new sender: ${message}`,
+    name: "Seb", email: "sender@gmail.com", phone: "5551234567", message,
+  })),
+  ...[
+    ["name", { name: "Sebastian Grupp" }],
+    ["domain", { email: "seb@tradebookingdesk.com" }],
+    ["number", { phone: "(845) 935-0302" }],
+  ].map(([what, over]) => ({
+    label: `Sebastian Grupp ${what} only`,
+    name: "Seb", email: "sender@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.", ...over,
+  })),
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -814,6 +833,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "homeowner named Sebastian, not a quote request (Grupp wording never blocks on a first name, 'local contractor' or 'homeowner')",
+    name: "Sebastian Gray", email: "customer@gmail.com", phone: "5551234567",
+    message: "Not a quote request: I'm an existing homeowner customer looking for the local contractor who did extra jobs at my place 8 weeks ago. Just reply to this email.",
+  },
   {
     label: "customer from a Google ad, and a job applicant (Abdul Basit wording never blocks on 'google ads', 'interview' or his name)",
     name: "Abdul Basit", email: "customer@gmail.com", phone: "5551234567",

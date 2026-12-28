@@ -22,6 +22,7 @@ export { logBlocked } from "./log-blocked.js";
 // ── Email domains ────────────────────────────────────────────────
 // Confirmed spam senders. Several have hit more than one client.
 export const BLOCKED_EMAIL_DOMAINS = [
+  "tradebookingdesk.com", // "Sebastian Grupp", GrowthEngine Digital pitch, new domain (7 Kings), Philip 2026-12-28
   "bizbuydave.com",
   "getdandynow.com",
   "dandyaisoftware.com",
@@ -413,6 +414,10 @@ export const BLOCKED_KEYWORDS = [
   "you only pay me if you get results",
   "chance to help you grow your business",
   "local ads house", // also "LocalAdsHouse"
+  // "Sebastian Grupp" again (7 Kings), Philip 2026-12-28 — new domain, number and script.
+  // Never bare "not a quote request" or "local contractor": customers write both.
+  "growth engine digital", // also "GrowthEngine Digital"
+  "extra homeowner jobs",
 ];
 
 // TLDs no real customer sends from.
@@ -457,6 +462,7 @@ export const BLOCKED_PHONES = [
   "6469304111", // "Olivia Grace", outsourced-estimating pitch (Proverbs), Philip 2026-12-28
   "8135570048", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
   "7373782866", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
+  "8459350302", // "Sebastian Grupp", GrowthEngine Digital pitch (7 Kings), Philip 2026-12-28
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
@@ -464,6 +470,7 @@ export const BLOCKED_PHONES = [
 // "Hame Walls - Growth Team" are withheld but "Shame Walls" is not. Only full names —
 // a lone first or last name would catch real customers.
 export const BLOCKED_NAMES = [
+  "sebastian grupp", // GrowthEngine Digital pitch, rotates domains and numbers (Indiana Flow, 7 Kings), Philip 2026-12-28
   "hame walls", // Philip, 2026-10-28
   "jo riggs", // explainer-video pitch, rotates joriggsvideo*/joannariggs* addresses, Philip 2026-11-19
   "joanna riggs", // same pitch under her full first name (CM&M), Philip 2026-11-24
