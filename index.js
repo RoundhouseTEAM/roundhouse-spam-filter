@@ -22,6 +22,8 @@ export { logBlocked } from "./log-blocked.js";
 // ── Email domains ────────────────────────────────────────────────
 // Confirmed spam senders. Several have hit more than one client.
 export const BLOCKED_EMAIL_DOMAINS = [
+  "districtcleanservices.com", // "Ava Baker", DistrictClean cleaning-bid pitch (Power Construction), Philip 2026-12-29
+  "rbmarketing.ca", // "Riley Barrette", Facebook/Instagram ads pitch (Gomez Landscaping), Philip 2026-12-29
   "markxmedia.agency", // "Tucker Cody", Mark X Media "30-Day Booked Pipeline Sprint" pitch (CM&M), Philip 2026-12-29
   "tradebookingdesk.com", // "Sebastian Grupp", GrowthEngine Digital pitch, new domain (7 Kings), Philip 2026-12-28
   "bizbuydave.com",
@@ -159,12 +161,14 @@ export const BLOCKED_EMAILS = [
   "pamelasrodger@gmail.com", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
   "abdulmateen02019@gmail.com", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
   "alpharestorationllc@outlook.com", // "Alpha restoration llc", "sent you a document, click here" phishing lure (Indiana Flow), Philip 2026-12-29
+  "boutslim58@gmail.com", // "Ralph Mobley", GoHighLevel affiliate pitch (Indiana Flow), Philip 2026-12-29
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
 // BLOCKED_EMAIL_DOMAINS entry) in its name or message is withheld, whatever address
 // it was sent from. Bare domain, lowercase — subdomains and "www." are covered.
 export const BLOCKED_SITES = [
+  "gohighlevel.com", // affiliate sign-up links, "Ralph Mobley" (Indiana Flow), Philip 2026-12-29
   "localadshouse.com", // "Abdul Basit", Google Ads pitch (Alpha Omega), Philip 2026-12-28
   "adsmogul.com", // ad-agency pitch, Philip 2026-09-17
   "contractorsranked.com", // in the message body, Philip 2026-11-02
@@ -434,6 +438,22 @@ export const BLOCKED_KEYWORDS = [
   // real jobs.
   "document setting out our requirements",
   "your quote based on the scope it describes",
+  // Three more delivered unflagged, Philip 2026-12-29.
+  // "Ralph Mobley" GoHighLevel affiliate pitch (Indiana Flow). Never bare "not a service
+  // request", "free trial" or "proposal": customers write all of them.
+  "ai marketing system",
+  "i earn commission if you sign up",
+  // "Ava Baker" / DistrictClean Services (Power Construction). Never bare "cleaning",
+  // "complimentary" or "bid": a cleaning company can need a plumber.
+  "complimentary cleaning bid",
+  "district clean services", // also "DistrictClean Services"
+  "respond with stop to opt out", // also "optout"
+  // "Riley Barrette" / rbmarketing (Gomez Landscaping). Never bare "facebook", "tire
+  // kickers", "not looking for a quote" or "new year": customers write all of them.
+  "rbmarketing", // one word on purpose: "rb marketing" run together would hit "superb marketing"
+  "i run facebook and instagram ads for",
+  "not chasing tire kickers",
+  "leads from a single campaign",
 ];
 
 // TLDs no real customer sends from.
@@ -481,6 +501,9 @@ export const BLOCKED_PHONES = [
   "8459350302", // "Sebastian Grupp", GrowthEngine Digital pitch (7 Kings), Philip 2026-12-28
   "3072185634", // "Tucker Cody", Mark X Media pitch (CM&M), Philip 2026-12-29
   "8702689108", // "Alpha restoration llc", "click here" document lure (Indiana Flow), Philip 2026-12-29
+  "3136987632", // "Ralph Mobley", GoHighLevel affiliate pitch (Indiana Flow), Philip 2026-12-29
+  "6097408422", // "Ava Baker", DistrictClean cleaning-bid pitch (Power Construction), Philip 2026-12-29
+  "4168955820", // "Riley Barrette", rbmarketing ads pitch (Gomez Landscaping), Philip 2026-12-29
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

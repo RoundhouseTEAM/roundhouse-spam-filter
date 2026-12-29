@@ -885,6 +885,107 @@ const MUST_BLOCK = [
     name: "Tom", email: "sender@gmail.com", phone: "870-268-9108",
     message: "Hi, quick question for the owner.",
   },
+  // Philip, 2026-12-29 — three more, delivered to the client.
+  {
+    label: "Ralph Mobley GoHighLevel affiliate pitch (Indiana Flow) as sent",
+    name: "Ralph Mobley", email: "boutslim58@gmail.com", phone: "313-698-7632",
+    message: "Owner/manager: proposal, not a service request. Ahmad & Omar — Ralph Mobley; short, sweet, simple. An AI marketing system answers calls/messages, follows up to booking, runs texts/email/reviews. After 5, burst-pipe jobs go to 24/7 rivals using this — 2027+, get with it or get passed. About $97 a month, free trial — and right now new customers get 50% off the first 3 months, $48.50 a month, if you're in by Dec 31: https://www.gohighlevel.com/?fp_ref=ralph-3b96c8 — yes or no, want me to show you how it runs for Indiana Flow? Disclosure: partner link — I earn commission if you sign up.",
+  },
+  {
+    label: "Ralph Mobley GoHighLevel affiliate pitch (Indiana Flow): address only",
+    name: "Tom", email: "boutslim58@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Ralph Mobley GoHighLevel affiliate pitch (Indiana Flow): number only",
+    name: "Tom", email: "sender@gmail.com", phone: "313-698-7632",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Ralph Mobley GoHighLevel affiliate pitch (Indiana Flow), wording only: An AI marketing system answers your calls.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "An AI marketing system answers your calls.",
+  },
+  {
+    label: "Ralph Mobley GoHighLevel affiliate pitch (Indiana Flow), wording only: Partner link: I earn commission if you sign up.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Partner link: I earn commission if you sign up.",
+  },
+  {
+    label: "Ralph Mobley GoHighLevel affiliate pitch (Indiana Flow), wording only: See https://www.gohighlevel.com/?fp_ref=tom-1",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "See https://www.gohighlevel.com/?fp_ref=tom-1",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction) as sent",
+    name: "Ava Baker", email: "ava@districtcleanservices.com", phone: "16097408422",
+    message: "I work in Trenton and help many local companies. I was hoping I could come by and offer a complimentary cleaning bid?\n\nThank you in advance for your response.\n\nAll the best,\n\nAva Baker\nBusiness Development Rep\nDistrictClean Services\nava@districtcleanservices.com\n\nRespond with stop to optout.",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction): address only",
+    name: "Tom", email: "ava@districtcleanservices.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction): number only",
+    name: "Tom", email: "sender@gmail.com", phone: "16097408422",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction), wording only: Can I offer a complimentary cleaning bid?",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Can I offer a complimentary cleaning bid?",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction), wording only: I'm with DistrictClean Services.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "I'm with DistrictClean Services.",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction), wording only: Respond with stop to optout.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Respond with stop to optout.",
+  },
+  {
+    label: "Ava Baker DistrictClean pitch (Power Construction), wording only: Respond with STOP to opt-out.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Respond with STOP to opt-out.",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping) as sent",
+    name: "Riley Barrette", email: "riley@rbmarketing.ca", phone: "4168955820",
+    message: "Hi, Riley here from rbmarketing. I'm not looking for a quote, just a quick question: do you have room for more customers in the new year?\n\nI run Facebook and Instagram ads for trades businesses. People answer a few quick questions first, so you're not chasing tire kickers, and each lead gets texted straight to your phone. One of my clients got 143 leads from a single campaign.\n\nIf you want more jobs lined up for the new year, I can walk you through how it would work in your area. Open to a quick 15-minute call in early January?\n\nRiley Barrette\n416-895-5820",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping): address only",
+    name: "Tom", email: "riley@rbmarketing.ca", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping): number only",
+    name: "Tom", email: "sender@gmail.com", phone: "4168955820",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping), wording only: Riley here from rbmarketing.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Riley here from rbmarketing.",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping), wording only: I run Facebook and Instagram ads for trades businesses.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "I run Facebook and Instagram ads for trades businesses.",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping), wording only: So you're not chasing tire kickers.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "So you're not chasing tire kickers.",
+  },
+  {
+    label: "Riley Barrette rbmarketing pitch (Gomez Landscaping), wording only: A client got 143 leads from a single campaign.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "A client got 143 leads from a single campaign.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -894,6 +995,21 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "existing customer with a proposal (Ralph Mobley wording never blocks on 'proposal' or 'not a service request')",
+    name: "Ralph Jones", email: "customer@gmail.com", phone: "5551234567",
+    message: "Not a service request. I got your proposal and the 50% off coupon by text. After 5 is best to call me about the burst pipe job, yes or no on the monthly plan?",
+  },
+  {
+    label: "cleaning company that needs a plumber (Ava Baker wording never blocks on 'cleaning' or 'bid')",
+    name: "Ava Baker", email: "customer@gmail.com", phone: "5551234567",
+    message: "I run a cleaning company in Trenton. Could you come by and give us a bid? Is the estimate complimentary? The mop sink in our district office won't stop leaking.",
+  },
+  {
+    label: "customer from a Facebook ad (Riley Barrette wording never blocks on 'facebook', 'instagram' or 'tire kicker')",
+    name: "Riley Barrett", email: "customer@gmail.com", phone: "5551234567",
+    message: "I saw your Facebook and Instagram ads, superb marketing by the way. I'm no tire kicker: we want new sod in the new year. Open to a quick 15-minute call in early January?",
+  },
   {
     label: "customer asking about hours and online booking (Mark X Media wording never blocks on those)",
     name: "Tucker Cody", email: "customer@gmail.com", phone: "5551234567",
