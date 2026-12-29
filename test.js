@@ -986,6 +986,32 @@ const MUST_BLOCK = [
     name: "Tom", email: "sender@gmail.com", phone: "5551234567",
     message: "A client got 143 leads from a single campaign.",
   },
+  // Philip, 2026-12-29 — delivered-flagged rows from the central log.
+  {
+    label: "Garrison Sakes bot as sent (Make It Drain, 2026-12-18)",
+    name: "Garrison Sakes", email: "garrisonsakes@gmail.com", phone: "5712347044",
+    message: "[object Object]",
+  },
+  {
+    label: "[object Object] as the whole message, new sender",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: " [object Object] ",
+  },
+  {
+    label: "Garrison Sakes address only",
+    name: "Tom", email: "garrisonsakes@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Garrison Sakes number only",
+    name: "Tom", email: "sender@gmail.com", phone: "571-234-7044",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Christy Mark number only",
+    name: "Tom", email: "sender@gmail.com", phone: "(987) 378-8700",
+    message: "Hi, quick question for the owner.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -995,6 +1021,11 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer reporting a site error, and a foreign object in a drain (never blocks on '[object Object]' inside a message)",
+    name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",
+    message: "Your booking page just says [object Object]. My kid flushed an object. Object is a toy car and the toilet is backed up.",
+  },
   {
     label: "existing customer with a proposal (Ralph Mobley wording never blocks on 'proposal' or 'not a service request')",
     name: "Ralph Jones", email: "customer@gmail.com", phone: "5551234567",

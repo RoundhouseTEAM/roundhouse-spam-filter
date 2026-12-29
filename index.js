@@ -162,6 +162,7 @@ export const BLOCKED_EMAILS = [
   "abdulmateen02019@gmail.com", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
   "alpharestorationllc@outlook.com", // "Alpha restoration llc", "sent you a document, click here" phishing lure (Indiana Flow), Philip 2026-12-29
   "boutslim58@gmail.com", // "Ralph Mobley", GoHighLevel affiliate pitch (Indiana Flow), Philip 2026-12-29
+  "garrisonsakes@gmail.com", // "Garrison Sakes", bot whose message was "[object Object]" (Make It Drain), Philip 2026-12-29
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -504,6 +505,8 @@ export const BLOCKED_PHONES = [
   "3136987632", // "Ralph Mobley", GoHighLevel affiliate pitch (Indiana Flow), Philip 2026-12-29
   "6097408422", // "Ava Baker", DistrictClean cleaning-bid pitch (Power Construction), Philip 2026-12-29
   "4168955820", // "Riley Barrette", rbmarketing ads pitch (Gomez Landscaping), Philip 2026-12-29
+  "9873788700", // "Christy Mark", zoomwings.co.uk guest-post pitch (Two Brothers), Philip 2026-12-29
+  "5712347044", // "Garrison Sakes", "[object Object]" bot (Make It Drain), Philip 2026-12-29
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order
@@ -729,6 +732,11 @@ function bareWords(value) {
 export function findBlockedTemplate(text, list = BLOCKED_MESSAGES) {
   const bare = ` ${bareWords(text)} `;
   if (!bare.trim()) return "";
+  // A field holding nothing but "[object Object]" (Make It Drain 2026-12-18, Philip
+  // 2026-12-29): a script that pasted a JavaScript object into the box. Our form only sends
+  // the text a visitor typed and handleLead drops objects, so neither can produce it. The
+  // whole line only: a customer may report "your form says [object Object]".
+  if (/^[ \t]*\[object Object\][ \t]*$/im.test(String(text))) return "[object Object]";
   return list.find((m) => bare.includes(` ${bareWords(m)} `)) ?? "";
 }
 
