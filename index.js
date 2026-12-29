@@ -22,6 +22,7 @@ export { logBlocked } from "./log-blocked.js";
 // ── Email domains ────────────────────────────────────────────────
 // Confirmed spam senders. Several have hit more than one client.
 export const BLOCKED_EMAIL_DOMAINS = [
+  "markxmedia.agency", // "Tucker Cody", Mark X Media "30-Day Booked Pipeline Sprint" pitch (CM&M), Philip 2026-12-29
   "tradebookingdesk.com", // "Sebastian Grupp", GrowthEngine Digital pitch, new domain (7 Kings), Philip 2026-12-28
   "bizbuydave.com",
   "getdandynow.com",
@@ -157,6 +158,7 @@ export const BLOCKED_EMAILS = [
   "estimator.oliviagrace@gmail.com", // "Olivia Grace", outsourced-estimating pitch (Proverbs), Philip 2026-12-28
   "pamelasrodger@gmail.com", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
   "abdulmateen02019@gmail.com", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
+  "alpharestorationllc@outlook.com", // "Alpha restoration llc", "sent you a document, click here" phishing lure (Indiana Flow), Philip 2026-12-29
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -418,6 +420,20 @@ export const BLOCKED_KEYWORDS = [
   // Never bare "not a quote request" or "local contractor": customers write both.
   "growth engine digital", // also "GrowthEngine Digital"
   "extra homeowner jobs",
+  // "Tucker Cody" (markxmedia.agency) funnel/automation pitch (CM&M), Philip 2026-12-29 —
+  // delivered unflagged: a tailored opener about the client's hours and cities. Never bare
+  // "online booking", "review count", "emergency service" or "15-minute call": customers
+  // write all of them.
+  "mark x media", // also "MarkXMedia"
+  "booked pipeline",
+  "conversion landing funnel",
+  "speed to lead automation", // also "speed-to-lead automation"
+  // "Alpha restoration llc" (Indiana Flow), Philip 2026-12-29 — a quote request that fits any
+  // business, with a "click here" document link. Same lure family as "Hawkins Park". Never bare
+  // "document", "scope", "click here" or the company name: GCs and restoration firms send
+  // real jobs.
+  "document setting out our requirements",
+  "your quote based on the scope it describes",
 ];
 
 // TLDs no real customer sends from.
@@ -463,6 +479,8 @@ export const BLOCKED_PHONES = [
   "8135570048", // "Pamela Rodger", free homepage-preview pitch (IrriGators), Philip 2026-12-28
   "7373782866", // "Abdul Basit", LocalAdsHouse Google Ads pitch (Alpha Omega), Philip 2026-12-28
   "8459350302", // "Sebastian Grupp", GrowthEngine Digital pitch (7 Kings), Philip 2026-12-28
+  "3072185634", // "Tucker Cody", Mark X Media pitch (CM&M), Philip 2026-12-29
+  "8702689108", // "Alpha restoration llc", "click here" document lure (Indiana Flow), Philip 2026-12-29
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

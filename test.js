@@ -824,6 +824,67 @@ const MUST_BLOCK = [
     name: "Seb", email: "sender@gmail.com", phone: "5551234567",
     message: "Hi, quick question for the owner.", ...over,
   })),
+  // Philip, 2026-12-29 — both delivered to the client (CM&M, Indiana Flow).
+  {
+    label: "Tucker Cody / Mark X Media pitch as sent (CM&M, 2026-12-29)",
+    name: "Tucker Cody", email: "sales@markxmedia.agency", phone: "+1 307-218-5634",
+    message: "Hi, I checked your Cedar Park page. You claim 24/7 emergency service across 20+ cities, yet stated hours are Monday to Friday 8 to 5, with no review count and no online booking. Emergency callers choose whoever responds first. We run a 30-Day Booked Pipeline Sprint: a conversion landing funnel, Google profile and review rebuild, and speed-to-lead automation. Worth a 15-minute call this week to walk through what we would fix first?\nTucker Cody, Mark X Media",
+  },
+  {
+    label: "Mark X Media wording only, new sender: Tom here from MarkXMedia.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Tom here from MarkXMedia.",
+  },
+  {
+    label: "Mark X Media wording only, new sender: We run a 30-Day Booked Pipeline Sprint.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "We run a 30-Day Booked Pipeline Sprint.",
+  },
+  {
+    label: "Mark X Media wording only, new sender: We build a conversion landing funnel.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "We build a conversion landing funnel.",
+  },
+  {
+    label: "Mark X Media wording only, new sender: We set up speed-to-lead automation.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "We set up speed-to-lead automation.",
+  },
+  {
+    label: "Mark X Media domain only",
+    name: "Tom", email: "tom@markxmedia.agency", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Mark X Media number only",
+    name: "Tom", email: "sender@gmail.com", phone: "(307) 218-5634",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Alpha restoration document lure as sent (Indiana Flow, 2026-12-29)",
+    name: "Alpha restoration llc", email: "Alpharestorationllc@outlook.com", phone: "(870) 268-9108",
+    message: "Hi Indianaflow,\n\nI hope you're doing well. We'd like to get a quote for an upcoming project, and I've sent you a document setting out our requirements in detail. click here\n\nPlease review it when you have a chance and send us your quote based on the scope it describes. If anything is unclear or you need more information to price the work, just let me know and I'll be happy to help.\n\nThank you in advance, and I look forward to hearing from you.",
+  },
+  {
+    label: "Alpha restoration wording only, new sender: I've sent you a document setting out our requirements in detail.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "I've sent you a document setting out our requirements in detail.",
+  },
+  {
+    label: "Alpha restoration wording only, new sender: Please send us your quote based on the scope it describes.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Please send us your quote based on the scope it describes.",
+  },
+  {
+    label: "Alpha restoration address only",
+    name: "Tom", email: "alpharestorationllc@outlook.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Alpha restoration number only",
+    name: "Tom", email: "sender@gmail.com", phone: "870-268-9108",
+    message: "Hi, quick question for the owner.",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -833,6 +894,16 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer asking about hours and online booking (Mark X Media wording never blocks on those)",
+    name: "Tucker Cody", email: "customer@gmail.com", phone: "5551234567",
+    message: "I checked your Cedar Park page. You say 24/7 emergency service but the hours are Monday to Friday 8 to 5, and there is no online booking. Can someone give me a 15-minute call about a leaking pipeline to the house?",
+  },
+  {
+    label: "real restoration company with a scope document (Alpha restoration wording never blocks on the name, 'document' or 'scope')",
+    name: "Alpha Restoration LLC", email: "office@gmail.com", phone: "5551234567",
+    message: "We'd like to get a quote for an upcoming project. I can send you a document with our requirements and the scope of work. Please review it and send us your quote. If you need more information to price the work, let me know.",
+  },
   {
     label: "homeowner named Sebastian, not a quote request (Grupp wording never blocks on a first name, 'local contractor' or 'homeowner')",
     name: "Sebastian Gray", email: "customer@gmail.com", phone: "5551234567",
