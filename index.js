@@ -163,6 +163,7 @@ export const BLOCKED_EMAILS = [
   "alpharestorationllc@outlook.com", // "Alpha restoration llc", "sent you a document, click here" phishing lure (Indiana Flow), Philip 2026-12-29
   "boutslim58@gmail.com", // "Ralph Mobley", GoHighLevel affiliate pitch (Indiana Flow), Philip 2026-12-29
   "garrisonsakes@gmail.com", // "Garrison Sakes", bot whose message was "[object Object]" (Make It Drain), Philip 2026-12-29
+  "pastacommerce@gmail.com", // "Danny Doan", missed-call receptionist pitch (Adair), Philip 2026-12-30
 ];
 
 // Websites confirmed spammers promote. A lead that MENTIONS one of these (or any
@@ -455,6 +456,14 @@ export const BLOCKED_KEYWORDS = [
   "i run facebook and instagram ads for",
   "not chasing tire kickers",
   "leads from a single campaign",
+  // "Danny Doan" missed-call receptionist pitch (Adair), Philip 2026-12-30. It never says
+  // "AI receptionist", so that term missed it. Never bare "receptionist", "missed call",
+  // "burst pipe", "not a customer" or "reply yes": customers write all of them.
+  "about the ones you miss",
+  "receptionist that answers every call",
+  "answers every call you miss",
+  "missing one of those calls a month",
+  "reply no and i won't write again",
 ];
 
 // TLDs no real customer sends from.
@@ -507,6 +516,7 @@ export const BLOCKED_PHONES = [
   "4168955820", // "Riley Barrette", rbmarketing ads pitch (Gomez Landscaping), Philip 2026-12-29
   "9873788700", // "Christy Mark", zoomwings.co.uk guest-post pitch (Two Brothers), Philip 2026-12-29
   "5712347044", // "Garrison Sakes", "[object Object]" bot (Make It Drain), Philip 2026-12-29
+  "3462877121", // "Danny Doan", missed-call receptionist pitch (Adair), Philip 2026-12-30
 ];
 
 // Repeat offenders by name. Matched against the NAME field only, as whole words in order

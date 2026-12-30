@@ -1012,6 +1012,52 @@ const MUST_BLOCK = [
     name: "Tom", email: "sender@gmail.com", phone: "(987) 378-8700",
     message: "Hi, quick question for the owner.",
   },
+  // Philip, 2026-12-30 — delivered to the client.
+  {
+    label: "Danny Doan receptionist pitch (Adair) as sent",
+    name: "Danny Doan", email: "pastacommerce@gmail.com", phone: "346-287-7121",
+    message: "Hi Adair Plumbing team,\n\nI'm not a customer, but this is about the ones you miss.\n\nWhen someone calls about a burst pipe and nobody picks up, they just call the next plumber on Google. At ~$1,500 a job, missing one of those calls a month is ~$18,000 a year.\n\nI set up a receptionist that answers every call you miss, day or night, takes the job details and sends them to you. Call (346) 287-7121 and hear how it answers.\n\nDone for you, no contract, and free to try for a week. Want it? Just reply \"yes\".\n\nDanny\n\n(Reply \"no\" and I won't write again.)",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair): address only",
+    name: "Tom", email: "pastacommerce@gmail.com", phone: "5551234567",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair): number only",
+    name: "Tom", email: "sender@gmail.com", phone: "346-287-7121",
+    message: "Hi, quick question for the owner.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair): number in the message only",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Call (346) 287-7121 and hear how it answers.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair), wording only: This is about the ones you miss.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "This is about the ones you miss.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair), wording only: I built a receptionist that answers every call.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "I built a receptionist that answers every call.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair), wording only: It answers every call you miss, day or night.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "It answers every call you miss, day or night.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair), wording only: Missing one of those calls a month is $18,000 a year.",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "Missing one of those calls a month is $18,000 a year.",
+  },
+  {
+    label: "Danny Doan receptionist pitch (Adair), wording only: (Reply “no” and I won’t write again.)",
+    name: "Tom", email: "sender@gmail.com", phone: "5551234567",
+    message: "(Reply “no” and I won’t write again.)",
+  },
   {
     label: "Suspicious TLD (.bid)",
     name: "Redacted Sender",
@@ -1021,6 +1067,16 @@ const MUST_BLOCK = [
 ];
 
 const MUST_PASS = [
+  {
+    label: "customer who missed a call and spoke to the receptionist (Danny Doan wording never blocks on those)",
+    name: "Danny Doan", email: "customer@gmail.com", phone: "5551234567",
+    message: "I missed your call, sorry. I'm not a customer yet but we have a burst pipe and nobody picks up at the other plumber. Your receptionist said to reply yes if I want the Tuesday slot. Yes please, and call me back day or night.",
+  },
+  {
+    label: "office receptionist asking for a plumber",
+    name: "Maria Lopez", email: "customer@gmail.com", phone: "5551234567",
+    message: "I'm the receptionist at a dental office and I answer every call here, so call the front desk. The restroom toilet is overflowing. No contract needed, just a one-time repair.",
+  },
   {
     label: "customer reporting a site error, and a foreign object in a drain (never blocks on '[object Object]' inside a message)",
     name: "Dana Ruiz", email: "customer@gmail.com", phone: "5551234567",
